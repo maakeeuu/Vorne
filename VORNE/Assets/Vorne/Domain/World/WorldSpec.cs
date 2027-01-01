@@ -8,7 +8,8 @@ namespace Vorne.Domain
     [Serializable]
     public struct WorldSpec
     {
-        public const int Generation = 1;
+        public const int Generation = 2;
+        internal const int StreamVersion = 1;
         public int Seed, Size, IslandCount, MinDiameter, MaxDiameter;
         public int WaterPercent, Channel, Depth, Vegetation, Districts, MinorSites;
 
@@ -46,9 +47,9 @@ namespace Vorne.Domain
             w.Write(WaterPercent); w.Write(Channel); w.Write(Depth); w.Write(Vegetation); w.Write(Districts); w.Write(MinorSites);
         }
 
-        public static WorldSpec Read(BinaryReader r)
+        public static WorldSpec Read(BinaryReader r,bool legacy=false)
         {
-            if (r.ReadInt32() != Generation) throw new InvalidDataException("Версия генератора отличается.");
+            if (r.ReadInt32() != (legacy?1:Generation)) throw new InvalidDataException("Версия генератора отличается.");
             var value = new WorldSpec {
                 Seed = r.ReadInt32(), Size = r.ReadInt32(), IslandCount = r.ReadInt32(),
                 MinDiameter = r.ReadInt32(), MaxDiameter = r.ReadInt32(), WaterPercent = r.ReadInt32(),
@@ -82,7 +83,7 @@ namespace Vorne.Domain
         {
             unchecked
             {
-                uint h = (uint)seed ^ (uint)(index*741103597) ^ (uint)(WorldSpec.Generation*329417);
+                uint h = (uint)seed ^ (uint)(index*741103597) ^ (uint)(WorldSpec.StreamVersion*329417);
                 foreach(char c in channel) h = (h ^ c)*16777619u;
                 state = Mix(h);
             }

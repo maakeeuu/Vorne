@@ -7,19 +7,20 @@ namespace Vorne.Domain
 {
     public static class Protocol
     {
-        public const int Version=1;
+        public const int Version=2;
         public const int SaveVersion=1;
         public const int TickRate=30;
         public const float Delta=1f/TickRate;
         public const int MaxPlayers=24;
         public const int MaxFrame=16000;
         public static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
-        public static readonly string Content=ContentHash();
-        static string ContentHash()
+        public static readonly string Content=ContentHash(WorldSpec.Generation);
+        internal static readonly string OldLayout=ContentHash(1);
+        static string ContentHash(int generation)
         {
             using var buffer=new MemoryStream();
             using var w=new BinaryWriter(buffer,Utf8,true);
-            w.Write(SaveVersion);w.Write(WorldSpec.Generation);w.Write(Bag.PlayerSize);
+            w.Write(SaveVersion);w.Write(generation);w.Write(Bag.PlayerSize);
             for(int i=1;i<=Catalog.Count;i++)
             {
                 Definition d=Catalog.Get((Item)i);

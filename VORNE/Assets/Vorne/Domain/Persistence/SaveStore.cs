@@ -37,14 +37,16 @@ namespace Vorne.Domain
             using var data=new MemoryStream(bytes,false);
             using var r=new BinaryReader(data,Protocol.Utf8);
             if(r.ReadInt32()!=Signature) throw new InvalidDataException("Сигнатура мира повреждена.");
-            if(r.ReadInt32()!=Protocol.SaveVersion||r.Text()!=Protocol.Content)
+            int schema=r.ReadInt32();
+            string content=r.Text();
+            if(schema!=Protocol.SaveVersion||(content!=Protocol.Content&&content!=Protocol.OldLayout))
                 throw new IncompatibleWorld("Версия сохранения или набора предметов отличается. Откройте копию соответствующей сборкой.");
             Guid id=new Guid(r.ReadBytes(16));
             long tick=r.ReadInt64();int serial=r.ReadInt32(),spawns=r.ReadInt32();
             if(tick<0||tick>=long.MaxValue/2||serial<200000||serial>int.MaxValue-100000||id==Guid.Empty||spawns<0)
                 throw new InvalidDataException("World header");
             int size=r.Count(WorldMap.ManifestLimit);string hash=r.Text(64);
-            WorldMap map=WorldMap.Decode(r.ReadBytes(size),hash);
+            WorldMap map=WorldMap.Decode(r.ReadBytes(size),hash,content==Protocol.OldLayout);
             if(!settings.World.Equals(map.Spec)) throw new IncompatibleWorld("Существующий мир создан с другими настройками генерации. Выберите другой слот.");
             Simulation sim=new Simulation(settings,map){Id=id,Tick=tick,serial=serial,spawnSerial=spawns};
             var ids=new HashSet<int>();

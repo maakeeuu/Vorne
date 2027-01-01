@@ -224,6 +224,24 @@ namespace Vorne.Domain
                 }
             }
 
+            // Salt-tolerant groups around sheltered valleys. Maintain the same
+            // collision and harvesting rules as a lone tree. No visual-only cover.
+            int grove=60000;
+            for(int i=0;i<Islands.Length;i++)
+            {
+                var land=Islands[i];
+                var rng=new SeedStream(Spec.Seed,"grove",i);
+                int attempts=(int)Math.Round((double)land.Radius*land.Radius*.077*Spec.Vegetation/100);
+                for(int trial=0;trial<attempts&&grove<100000&&points.Count<41000;trial++)
+                {
+                    if((trial&1023)==0)stop.ThrowIfCancellationRequested();
+                    var p=land.Center.Offset(rng.Unit()*6.283185f,land.Radius*(float)Math.Sqrt(rng.Unit())).Rounded();
+                    float cover=Coast.Noise(p.X*.027,p.Z*.027,land.Key+74)+.42f*Coast.Noise(p.X*.1,p.Z*.1,land.Key+12);
+                    if(cover<-.24f||land.Inland(p.X,p.Z)<6f)continue;
+                    if(TryAdd(p,Source.Tree,4.32f,grove))grove++;
+                }
+            }
+
             for(int i=0;i<Sites.Length;i++)
             {
                 var site=Sites[i];
