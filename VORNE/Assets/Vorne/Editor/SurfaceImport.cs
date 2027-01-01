@@ -7,7 +7,7 @@ namespace Vorne.EditorTools
     // Game material inputs are metres, OpenGL tangent-space normals and linear ARM.
     public sealed class SurfaceImport:AssetPostprocessor
     {
-        public override uint GetVersion()=>2;
+        public override uint GetVersion()=>3;
         void OnPreprocessTexture()
         {
             if(!assetPath.StartsWith("Assets/Vorne/Art/",StringComparison.Ordinal))return;
@@ -21,10 +21,10 @@ namespace Vorne.EditorTools
                 t.mipmapEnabled=true;
                 return;
             }
-            if(!assetPath.Contains("/Surfaces/")&&!assetPath.Contains("/Botany/")&&!assetPath.Contains("/Masks/"))return;
+            if(!assetPath.Contains("/Surfaces/")&&!assetPath.Contains("/Botany/")&&!assetPath.Contains("/Masks/")&&!assetPath.Contains("/Coatings/"))return;
             bool plant=assetPath.Contains("/Botany/");
             bool normal=assetPath.Contains("_nor_gl_")||assetPath.EndsWith("_N.png");
-            bool arm=assetPath.Contains("_arm_"), mask=assetPath.Contains("/Masks/");
+            bool arm=assetPath.Contains("_arm_"), mask=assetPath.Contains("/Masks/")||assetPath.EndsWith("_M.png");
             t.textureType=normal?TextureImporterType.NormalMap:TextureImporterType.Default;
             t.sRGBTexture=!normal&&!arm&&!mask;
             t.mipmapEnabled=true;

@@ -150,18 +150,18 @@ def palm(rng,stamp):
     stamp((.5,.006),(.495,.986),.0077,(153,165,83),-.17,style='twig')
 
 def grass(rng,stamp):
-    for k in range(78):
-        x=rng.uniform(.12,.88)
-        h=rng.uniform(.22,.93)
-        q=(max(.025,min(.975,x+rng.uniform(-.31,.31))),h)
-        c=rng.choice(((109,133,57),(96,114,42),(76,111,46),(137,134,74),(106,130,61),(153,156,76)))
-        if k<4:
+    for k in range(51):
+        x=rng.triangular(.16,.84,.492)
+        h=rng.uniform(.21,.88)*(1-.59*abs(x-.5))
+        q=(max(.045,min(.955,x+(x-.5)*.216+rng.uniform(-.236,.236))),h)
+        c=rng.choice(((128,153,67),(124,141,54),(99,133,58),(154,151,82),(126,156,77),(169,169,94)))
+        if k<2:
             h=rng.uniform(.74,.97)
             q=(x+rng.uniform(-.2,.2),h)
             stamp((x,.001),q,.0038,(152,139,78),0,style='twig')
             stamp((q[0]-.01,q[1]-.11),q,.011,(175,162,100),.36)
         else:
-            stamp((x,.003),q,rng.uniform(.003,.0105),c,rng.uniform(-4.3,4.3),style='lance',scale=rng.uniform(.74,1.12))
+            stamp((x,.003),q,rng.uniform(.003,.0093),c,rng.uniform(-4.3,4.3),style='lance',scale=rng.uniform(.74,1.12))
 
 def fern(rng,stamp):
     stamp((.5,.004),(.5,.978),.008,(127,161,68),0,style='twig')

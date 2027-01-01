@@ -36,13 +36,18 @@ def material(name):
             link=m.node_tree.links.new
             tex,unit,tint=props[3:6]
             foliage=tex.startswith('@')
+            inhouse=tex.startswith('#')
             def source(layer,x,y,raw):
                 if foliage:
                     filename=ART/'Botany'/(tex[1:]+('_N' if raw else '')+'.png')
+                elif inhouse:
+                    suffix={'diff':'','nor_gl':'_N','arm':'_M'}[layer]
+                    filename=ART/'Coatings'/(tex[1:]+suffix+'.png')
                 else:
                     filename=sorted((ART/'Surfaces').glob(tex+'_'+layer+'*_?k.jpg'))[-1]
                 im=bpy.data.images.load(str(filename),check_existing=True)
                 if raw:im.colorspace_settings.name='Non-Color'
+                if layer=='arm' and inhouse:im.alpha_mode='CHANNEL_PACKED'
                 n=nodes.new('ShaderNodeTexImage');n.location=(x,y);n.image=im
                 link(mapping.outputs[0],n.inputs[0])
                 return n
@@ -57,7 +62,7 @@ def material(name):
             link(albedo.outputs[0],mix.inputs[1]);link(mix.outputs[0],shader.inputs['Base Color'])
             bump=source('nor_gl',-770,-20,True)
             n=nodes.new('ShaderNodeNormalMap');n.location=(-320,-30)
-            n.inputs[0].default_value=.68 if foliage else .95
+            n.inputs[0].default_value=.68 if foliage else 1.46 if 'denim' in tex else 1.12 if inhouse else .95
             link(bump.outputs[0],n.inputs['Color']);link(n.outputs[0],shader.inputs['Normal'])
             if foliage:
                 link(albedo.outputs['Alpha'],shader.inputs['Alpha'])
@@ -65,8 +70,15 @@ def material(name):
             else:
                 packed=source('arm',-770,-375,True)
                 split=nodes.new('ShaderNodeSeparateColor');split.location=(-325,-338)
-                link(packed.outputs[0],split.inputs[0]);link(split.outputs[1],shader.inputs['Roughness'])
-                link(split.outputs[2],shader.inputs['Metallic'])
+                link(packed.outputs[0],split.inputs[0])
+                if inhouse:
+                    inv=nodes.new('ShaderNodeMath');inv.operation='SUBTRACT';inv.location=(-125,-452)
+                    inv.inputs[0].default_value=1
+                    link(packed.outputs['Alpha'],inv.inputs[1]);link(inv.outputs[0],shader.inputs['Roughness'])
+                    link(split.outputs[0],shader.inputs['Metallic'])
+                else:
+                    link(split.outputs[1],shader.inputs['Roughness'])
+                    link(split.outputs[2],shader.inputs['Metallic'])
         mats[name] = m
     return mats[name]
 

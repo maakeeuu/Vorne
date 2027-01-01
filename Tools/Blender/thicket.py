@@ -143,7 +143,9 @@ def palm(g,seed=5,height=7.8,spread=3.35,wind=1.2):
         for k in range(32 if not lod else 13):
             facing=radial(k*2.398)
             p=trunk(.855+.128*k/32)
-            g.beam(p,p+facing*.292+UP*rng.uniform(.1,.23),.17,.094,'Bark')
+            q=p+facing*.192+UP*.073
+            tip=q+facing*rng.uniform(.062,.175)+UP*rng.uniform(.026,.242)
+            stem(g,[p,q,tip],[.107,.069,.021],6 if not lod else 4,'Bark',.092,k)
     for i in range((27,24,17)[lod]):
         rng.seed(seed*71+i)
         angle=i*2.39996+rng.uniform(-.12,.12)
@@ -185,12 +187,17 @@ def fern(g,h=.91):
              -h*1.32,-.44+.88*sin(14*a),(5,3,2)[g.lod],.41,.63*sin(i))
 
 def tuft(g,dry=False):
+    # Sparser fans with a high centre and irregular skirts let loose blades
+    # break up the transition to wind-scoured patches of sand.
+    rng=random.Random(381 if dry else 235)
     for i in range((7,4,2)[g.lod]):
-        a=2.4*i
-        c=radial(a)
-        p=c*(.07 if i<4 else .18)-UP*.047
-        card(g,'Dune' if dry else 'Sedge',p,c*.21+UP*(.39+.135*cos(i*1.52)),
-             c.cross(UP),.77+(i%3)*.07,-.24,.32,2 if not g.lod else 1,.17)
+        c=radial(2.396*i+rng.uniform(-.347,.347))
+        p=c*rng.uniform(.012,.148)-UP*.054
+        h=(.46 if dry else .55)*(1-i*.09)*rng.uniform(.74,1.083)
+        aim=c*rng.uniform(.095,.314)+UP*h+RIGHT*(.093 if dry else .039)
+        span=rng.uniform(.572,.84) if i<4 else rng.uniform(.337,.587)
+        card(g,'Dune' if dry else 'Sedge',p,aim,c.cross(UP),span,-h*.67,
+             rng.uniform(-.32,.32),2 if not g.lod else 1,rng.uniform(.09,.265))
 
 if __name__=='__main__':
     reset()

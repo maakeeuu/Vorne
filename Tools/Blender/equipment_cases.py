@@ -1,5 +1,6 @@
 """Salvage containers, tide repeater and quartermaster terminal."""
 from fittings import *
+from kitbag import duffel, capsule
 
 def latch(g,p,side):
     p=V(p)
@@ -93,21 +94,9 @@ def cache(g,key):
         g.box((0,.568,0),(.276,.031,.072),'Foam')
         g.box((0,.57,0),(.072,.031,.247),'Foam')
     elif key=='Marine':
-        hardcase(g,1.176,.621,.717,'HullBlue','HullYard')
-        for j in range((5,3,1)[g.lod]):
-            ring(g,(.031,.648+.038*j,0),.216,.026,'Rope',UP,19-g.lod*5,6)
+        duffel(g)
     elif key=='DeepCache':
-        hardcase(g,1.131,.751,.741,'HullYard','Weld',True)
-        for s in (-1,1):
-            p=V((s*.48,.496,0))
-            g.pipe(p-NORTH*.355,p+NORTH*.355,.116,'Steel',12)
-            g.pipe(p-NORTH*.366,p+NORTH*.366,.063,'Weld',12)
-        ring(g,(0,.867,0),.187,.027,'Red',UP,18,6)
-        g.pipe((0,.739,0),(0,.903,0),.05,'Brass',9)
-        for j in range(4):
-            p=V((0,.866,0));g.pipe(p,p+radial(j*pi*.5)*.177,.016,'Weld',6)
-        g.box((0,.561,-.394),(.315,.091,.053),'Graphite',.012)
-        for j in range(3):g.box((j*.094-.094,.561,-.424),(.066,.038,.015),'Lamp' if j==0 else 'Petrol')
+        capsule(g)
     elif key=='Tools':
         g.box((0,.269,0),(.926,.514,.496),'HullRed',.039)
         for i in range(3):

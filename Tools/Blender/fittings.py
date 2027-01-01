@@ -32,6 +32,7 @@ def cable(g,start,end,dip,radius,mat='Wire',segments=14):
         last=p
 
 def ladder(g,key,x,y,z,w,h,d):
+    from loft import tube, hexagon
     side=RIGHT if w>d else NORTH
     normal=V((0,0,1 if z>0 else -1)) if w>d else V((1 if x>0 else -1,0,0))
     p=V((x,y-h*.5,z))-normal*.224
@@ -39,16 +40,32 @@ def ladder(g,key,x,y,z,w,h,d):
     lod=g.lod
     for s in (-1,1):
         q=p+side*(s*.427)
-        g.pipe(q,q+UP*(h+.67),.038,'Signal',8-lod*2)
-        if lod<2:
-            for t in (.23,h-.22,h+.64):
-                a=q+UP*t
-                g.pipe(a,a-normal*.279,.033,'Steel' if t<h else 'Signal',7)
-            g.pipe(q-normal*.28+UP*h,q-normal*.28+UP*(h+.64),.034,'Signal',7)
+        above=q+UP*h
+        g.pipe(q,above,.039,'Steel' if lod<2 else 'Signal',9-lod*2)
+        if lod==2:
+            g.pipe(above,above+UP*.68,.043,'Signal',5)
+            continue
+        # Return tubes with a bent crown and a bolted flange on the landing.
+        tube(g,[above-UP*.21,above+UP*.583,above+UP*.672-normal*.057,
+            above+UP*.703-normal*.153,above+UP*.694-normal*.252,above+UP*.618-normal*.319,
+            above+UP*.506-normal*.328,above-UP*.051-normal*.328],.043,'Signal',8-lod*2)
+        for t in (.23,h-.224):
+            a=q+UP*t
+            g.pipe(a,a-normal*.4,.031,'Steel',7)
+            g.pipe(a-normal*.198,a-normal*.235,.089,'Weld',9)
+        a=above-UP*.047-normal*.328
+        g.pipe(a-UP*.023,a+UP*.028,.099,'Plate',10)
+        if not lod:
+            for u in (-1,1):hexagon(g,a+side*(u*.069)+UP*.024,UP,.015,'Tin',False)
+            for t in (.083,.387):
+                b=above+UP*t
+                g.pipe(b,b+UP*.134,.047,'Rubber',9)
     if lod<2:
         for i in range(9):
             c=p+UP*(.24+i*.316)
             g.pipe(c-side*.43,c+side*.43,.031,'Tin' if i<7 else 'Signal',7-lod)
+            if not lod and i>=5:
+                g.pipe(c-side*.27,c+side*.27,.035,'Tread',8)
 
 def guard(g,start,end,high,mat,foot=True):
     a,b=V(start),V(end)
@@ -84,48 +101,6 @@ def tank(g,x,y,z,w,h,d):
                 p=m+UP*(h-.11)
                 g.pipe(p+radial(a)*r,p+radial(a)*r+UP*.93,.031,'Tin',5)
                 g.pipe(p+radial(a)*r+UP*.93,p+radial(b)*r+UP*.93,.031,'Tin',5)
-
-def cargo(g,index,x,y,z,w,h,d):
-    # Corrugated steel sides, ISO corner castings and opposed doors.
-    lod=g.lod
-    color=['HullRed','HullGreen','HullYard','HullBlue','HullRed','Verdigris'][index%6]
-    g.box((x,y,z),(w-.12,h-.092,d-.115),color,.012)
-    for s in (-1,1):
-        xx=x+s*(w*.5-.045)
-        zz=z+s*(d*.5-.043)
-        for t in (-1,1):
-            yy=y+t*(h*.5-.048)
-            g.box((xx,yy,z),(.096,.096,d),'Weld')
-            g.box((x,yy,zz),(w,.092,.093),color)
-            g.box((xx,y,z+t*(d*.5-.045)),(.113,h,.115),color,.009)
-        if lod>=2:continue
-        ribs=int(d/.273)
-        for i in range(ribs):
-            zz=z-d*.5+d*(i+.5)/ribs
-            g.box((xx,y,zz),(.075,h-.244,.122),color)
-        for side in (-1,1):
-            dz=z+side*(d*.5-.028)
-            q=x+s*w*.245
-            g.box((q,y,dz),(w*.47,h-.247,.063),color,.015)
-            for k in (-1,1):
-                g.pipe((q+k*.31,y-1.11,dz+side*.055),(q+k*.31,y+1.11,dz+side*.055),.021,'Tin',6)
-                if not lod:
-                    for m in (-1,0,1):
-                        g.box((q+k*.31,y+.94*m,dz+side*.042),(.077,.098,.091),'Steel')
-                    g.box((q+k*.25,y-.62,dz+side*.082),(.243,.041,.046),'Steel')
-            if not lod:
-                for k in (-1,1):
-                    for j in (-1,1):
-                        plate=(q+k*.51,y+1.2*j,dz+side*.028)
-                        g.box(plate,(.147,.156,.086),'Steel')
-                        g.box((plate[0],plate[1],plate[2]+side*.044),(.082,.045,.008),'Shade')
-        if not lod:
-            g.box((x+s*(w*.5-.004),y+.63,z-d*.324),(.029,.31,.59),'Ochre')
-            for k in range(3):
-                g.box((x+s*(w*.5+.013),y+.697-k*.064,z-d*.324),(.009,.028,.37-.035*k),'Graphite')
-    if lod==0:
-        for i in range(int(d/.3)):
-            g.box((x,y+h*.5-.038,z-d*.5+.18+.3*i),(w-.27,.061,.115),color)
 
 def supply(g,x,y,z,w,h,d):
     g.box((x,y,z),(w-.07,h-.055,d-.07),'Crate',.035)

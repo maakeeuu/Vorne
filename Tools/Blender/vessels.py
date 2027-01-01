@@ -1,5 +1,6 @@
 """North Sound. The waterline is 1.7 m below the freighter's working deck."""
 from fittings import *
+from freight import cargo
 
 def shell(g,half,length,depth,large):
     # Station widths along the hull, flaring towards the weather deck.
@@ -11,7 +12,7 @@ def shell(g,half,length,depth,large):
         (-1,.61,.867,1.9),(-.92,.845,.904,1.6),(-.71,.957,.939,1.52),
         (-.42,.981,.957,1.44),(-.34,.99,.973,1.34),(-.267,.994,.98,1.23),
         (-.226,.995,.983,1.23),(-.137,.999,.991,1.1),(-.039,1,1,1)]]
-    g.bands(loops,['Weld','Weld','HullRed','Rust','Wet','Verdigris','HullBlue','HullRed'] if large else
+    g.bands(loops,['Weld','Weld','Antifoul','Rust','Wet','HullWet','HullCoat','HullCoat'] if large else
                    ['Weld','Weld','HullBlue','Wet','Wet','HullGreen','HullGreen','Cabin'],smooth=True)
     if not large:loops[-1]=station(-.115,1,1,1)
     rim=station(0,1.005,1,1)
@@ -21,12 +22,14 @@ def shell(g,half,length,depth,large):
         for i in range(len(rim)):
             j=(i+1)%len(rim)
             a,b=V(rim[i]),V(rim[j])
-            if max(a.z,b.z)<-24 or min(a.z,b.z)>27:
+            if max(a.z,b.z)<-25.49 or min(a.z,b.z)>27:
                 # Raised bulwark sweeps up toward the forepeak. Leave ladder stations open.
                 if a.x*b.x<=0:continue
-                p=a+UP*(1+max(0,-a.z-28)*.14)
-                q=b+UP*(1+max(0,-b.z-28)*.14)
-                g.beam((a+p)*.5,(b+q)*.5,.1,(p-a).length,'HullRed' if a.z<0 else 'Plate')
+                p=a+UP*(1+max(0,-a.z-28)*.078)
+                q=b+UP*(1+max(0,-b.z-28)*.078)
+                normal=(b-a).cross(UP).normalized()
+                g.bands([[a-normal*.057,b-normal*.057,b+normal*.057,a+normal*.057],
+                         [p-normal*.057,q-normal*.057,q+normal*.057,p+normal*.057]],'HullCoat')
                 g.beam(p,q,.149,.153,'Weld')
                 if g.lod<2:
                     g.beam(a,p,.166,.178,'Plate')
@@ -37,6 +40,20 @@ def shell(g,half,length,depth,large):
             for u,v in zip(curve,curve[1:]+curve[:1]):
                 g.beam(u,v,.041,.072,'Cabin' if y>-.19 else 'Weld')
     if g.lod>=2:return
+    if large:
+        from freight import ink
+        from loft import tube
+        for s in (-1,1):
+            for i in range(11):
+                p=V((s*7.017,-.486-i*.121,-14.53))
+                g.box(p,(.035,.037,.237 if i%2==0 else .141),'Salt')
+            a,b=V((s*7.035*.889,0,-27.778)),V((s*7.035*.964,0,-25.534))
+            across=(a-b).normalized()*s
+            p=(a+b)*.5+UP*.562+UP.cross(across)*(-.079)
+            ink(g,p,across,UP,.439,.628,'36','Foam')
+            q=V((s*6.78,.036,-18.201))
+            tube(g,[q,q+UP*.082+NORTH*1.445,q+UP*.031+NORTH*4.29,
+                    q+UP*.088+NORTH*7.11,q+UP*.057+NORTH*12.69],.033,'Wire',6,sweep=4)
     g.box((0,-depth+.007,.02*length),(.18,.31,length*1.69),'Weld')
     for s in (-1,1):
         for h,a in ((-.146,.9995),(-.255,.995)):
@@ -78,6 +95,10 @@ def shell(g,half,length,depth,large):
         # Mooring bollards stay at the rail, clear of the swimming ladders.
         for z in (-28,-3.53,3.54,31):
             a=V((s*(5.414 if z==-28 else 6.09 if z==31 else 6.75),.01,z))
+            if z==-28 or z==31:
+                from dockyard import capstan
+                capstan(g,a)
+                continue
             g.box(a+UP*.06,(.44,.14,1.02),'Weld',.026)
             for k in (-1,1):
                 b=a+NORTH*(k*.272)
@@ -115,86 +136,15 @@ def antenna(g,p,h):
         for s in (-1,1):cable(g,p+UP*h,p+RIGHT*(s*h*.54),.23,.019)
 
 def bridge(g):
-    # Sealed deckhouse, recessed portholes, navigation bridge, uptake and radar.
-    for i in range(3):
-        h=i*2.7
-        w=10.96-.134*i;d=8.953-.096*i
-        g.box((0,h+1.336,25),(w,2.68,d),'Cabin' if i else 'Salt',.085)
-        g.box((0,h+2.661,25),(11.23,.145,9.21),'Verdigris',.026)
-        if g.lod==2:continue
-        for s in (-1,1):
-            for j in range(6):
-                x=-4.25+j*1.7
-                z=25+s*(d*.5+.023)
-                if not i and j==2:
-                    g.box((x,1.049,z),(1.142,2.098,.091),'Weld',.034)
-                    g.box((x,1.055,z+s*.068),(.991,1.981,.083),'HullGreen',.063)
-                    a=V((x,1.346,z+s*.126))
-                    ring(g,a,.186,.033,'Tin',NORTH,20,6)
-                    g.pipe(a,a+NORTH*(s*.014),.167,'Glass',14)
-                    g.box((x+.355,1,z+s*.124),(.217,.037,.048),'Tin')
-                else:
-                    p=V((x,h+1.546,z))
-                    if i==0:
-                        g.pipe(p-NORTH*(s*.048),p+NORTH*(s*.028),.267,'Steel',16)
-                        g.pipe(p,p+NORTH*(s*.038),.221,'GlassDark',16)
-                        if not g.lod:ring(g,p+NORTH*(s*.014),.278,.036,'Weld',NORTH,18,6)
-                    else:
-                        g.box(p,(1.084,.831,.082),'Weld',.013)
-                        g.box(p+NORTH*(s*.035),(.986,.735,.056),'Glass' if j%3 else 'GlassDark')
-                        g.box(p+UP*.456,(1.16,.07,.29),'Plate')
-            for j in range(5):
-                p=V((s*(w*.5+.026),h+1.54,21.671+1.66*j))
-                g.box(p,(.09,.857,.94),'Weld')
-                g.box(p+RIGHT*(s*.04),(.078,.777,.826),'Pane' if j%2 else 'GlassDark')
-            if i>=1:
-                g.box((s*5.72,h-.06,25),(1.21,.151,9.246),'Stamped')
-                guard(g,(s*6.24,h,20.44),(s*6.24,h,29.52),.98,'Cabin')
-                for k in range(5):
-                    p=V((s*6.126,h-.102,20.784+k*2.11))
-                    g.beam(p,p-RIGHT*s*.951-UP*.752,.127,.13,'Verdigris')
-    g.box((0,8.094,25),(13.989,.179,10.157),'Plate',.03)
-    g.box((0,9.471,24.8),(10.908,2.708,8.39),'Cabin',.168)
-    g.box((0,9.697,24.8),(11.13,1.3,8.6),'GlassDark',.126)
-    g.box((0,10.834,24.8),(11.831,.25,9.339),'Verdigris',.069)
-    for s in (-1,1):
-        for k in range(8):
-            p=V((-4.791+1.37*k,9.72,24.8+s*4.324))
-            g.box(p,(1.247,1.058,.064),['Glass','Pane','Glass','PaleGlass','Glass','GlassDark','Pane','Glass'][k])
-            if not g.lod:
-                g.box(p+RIGHT*.689,(.091,1.421,.218),'Cabin')
-                g.beam(p+UP*.566,p-UP*.033+NORTH*(s*.069)+RIGHT*.484,.02,.02,'Steel')
-        for k in range(6):
-            g.box((s*5.577,9.72,21.3+k*1.395),(.071,1.038,1.269),'Glass' if k%4 else 'Pane')
-        guard(g,(s*6.939,8.12,19.951),(s*6.939,8.12,30.023),.96,'Cabin')
-        guard(g,(-6.928,8.122,25+s*4.992),(6.928,8.122,25+s*4.992),.96,'Cabin')
-        if g.lod<2:
-            buoy_ring(g,(s*5.92,8.69,19.875),NORTH)
-            for x in (4.11,4.52):
-                p=V((s*x,.03,20.397))
-                g.pipe(p,p+UP*7.992,.091,'Weld',9)
-                for k in range(6):g.pipe(p+UP*(1.213*k),p+UP*(1.213*k+.062),.13,'Steel',10)
-            g.pipe((s*6.73,8.2,20.24),(s*6.73,9.58,20.24),.036,'Steel',7)
-            g.pipe((s*6.73,9.58,20.24),(s*6.73,9.826,20.24),.13,'Red' if s==1 else 'Emerald',11)
-    antenna(g,(-1.138,10.949,22.58),6.238)
-    g.box((1.1,12.79,27.15),(3.386,4.12,2.821),'HullRed',.22)
-    g.box((1.1,14.474,27.15),(3.457,.682,2.871),'Graphite',.19)
-    g.box((1.1,13.082,27.15),(3.41,.349,2.841),'Cabin')
-    for s in (-1,1):
-        p=V((1.1+.72*s,14.79,27.27))
-        g.pipe(p,p+UP*.772+NORTH*.28,.569,'Steel',16,.474)
-        g.pipe(p+UP*.779+NORTH*.287,p+UP*.84+NORTH*.312,.404,'Carbon',16)
-    if not g.lod:
-        hang(g,4.42,8.06,19.87,pi,2.02,627)
-        hang(g,-5.27,5.433,20.381,pi,3.067,331)
-        hang(g,-3.96,5.41,20.373,pi,2.35,543)
+    from dockyard import deckhouse
+    deckhouse(g)
 
 def derrick(g,x,y,z,w,h,d):
     # Twin-port cargo derricks. Slewing gear, luffing boom and twin purchase.
     p=V((x,y-h*.5,z))
     n=(22,12,8)[g.lod]
     top=p+UP*h
-    g.pipe(p,top,.339,'HullYard',n,.289)
+    g.pipe(p,top,.339,'Crane',n,.289)
     fore=z<0
     reach=18.41 if fore else 16.7
     f=radial(.58 if fore else -2.13)
@@ -205,7 +155,7 @@ def derrick(g,x,y,z,w,h,d):
     for height in (.11,.83,h*.427,h*.534,h-.32):
         q=p+UP*height
         g.pipe(q,q+UP*.232,.418,'Weld',n)
-    g.pipe(s-UP*1.128,s+UP*.724,.619,'HullRed',n)
+    g.pipe(s-UP*1.128,s+UP*.724,.619,'Antifoul',n)
     g.pipe(s-UP*.933,s-UP*.66,1.963,'Weld',n)
     g.pipe(s-UP*.678,s-UP*.581,1.984,'HullYard',n)
     # Counterweight slabs and operator's enclosed cabin.
@@ -220,7 +170,7 @@ def derrick(g,x,y,z,w,h,d):
     g.pipe(top,top+UP*.208,.156,'Red',10)
     bottom=[a-side*.716,a+side*.716,a+UP*1.315]
     tip=[head-side*.441,head+side*.441,head+UP*.704]
-    for b,c in zip(bottom,tip):g.beam(b,c,.174,.159,'HullYard')
+    for b,c in zip(bottom,tip):g.beam(b,c,.174,.159,'Crane')
     spans=13 if g.lod==0 else 8
     for i in range(spans if g.lod<2 else 0):
         for j in range(3):
@@ -228,7 +178,7 @@ def derrick(g,x,y,z,w,h,d):
             if i%2:u,v=v,u
             b=bottom[u].lerp(tip[u],i/spans)
             c=bottom[v].lerp(tip[v],(i+1)/spans)
-            g.beam(b,c,.088,.09,'HullYard')
+            g.beam(b,c,.088,.09,'Crane')
             if not g.lod:g.beam(b,bottom[v].lerp(tip[v],i/spans),.07,.089,'Weld')
     end=head-UP*(4.24 if fore else 6.72)
     for sign in (-1,1):
@@ -287,22 +237,6 @@ def skiff(g):
     shell(g,2.5,6,2,False)
     for i,(kind,params) in enumerate(footprint('Skiff')):
         if kind=='Ladder':ladder(g,i,*params)
-    g.box((0,1.12,4),(3.376,2.24,2.993),'Peeling',.126)
-    g.box((0,2.279,4),(3.688,.16,3.257),'HullGreen',.063)
-    for s in (-1,1):
-        for i in range(3):
-            p=V((i*1.071-1.071,1.579,4+s*1.493))
-            g.box(p,(.96,.79,.089),'Weld',.024)
-            g.box(p+NORTH*(s*.033),(.841,.701,.039),'Pane' if i else 'Glass')
-            if i<2:
-                p=V((s*1.689,1.566,3.33+i*1.31))
-                g.box(p,(.097,.821,1.163),'Weld')
-                g.box(p+RIGHT*(s*.039),(.051,.738,1.084),'Glass')
-        g.pipe((s*1.368,2.14,5.11),(s*1.368,3.114,5.11),.19,'Steel',14)
-        g.pipe((s*1.368,2.879,5.11),(s*1.368,3.104,5.11),.204,'Graphite',14)
-        g.pipe((s*1.34,.08,2.382),(s*1.34,2.21,2.382),.037,'Rust',6)
-    antenna(g,(.22,2.27,4.59),3.397)
-    g.pipe((-.56,2.38,3.41),(-.56,2.81,3.41),.369,'Cabin',16)
-    g.orb((-.56,2.82,3.41),(.365,.247,.365),'Cabin',13,5)
-    buoy_ring(g,(.52,.724,2.372),NORTH)
+    from pilot_launch import launch
+    launch(g)
     g.socket('Marine',(0,0,1))

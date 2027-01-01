@@ -145,10 +145,8 @@ def curtain(g,x,y,z,w,h,d):
             for i in (4,8,12):
                 g.beam((s*7.08,i*4.06,8.1),(s*7.11,i*4.06+7.82,5.06),.233,.217,'Plaster')
     g.box((0,59.031,8),(13.71,.491,6.115),'Concrete',.037)
-    g.box((1.689,60.953,8.451),(5.76,3.632,3.671),'Plaster',.082)
-    for y in (60.13,61.722):
-        g.box((1.69,y,8.456),(5.911,.374,3.713),'Engine')
-    antenna(g,(2.81,62.708,8.51),8.248)
+    from weather_station import plant
+    plant(g)
     for i,(px,yy,pz,span,angle) in enumerate([
         (-2.53,12.121,4.464,7.92,pi),(4.44,20.108,4.467,4.53,pi),
         (.57,36.16,4.42,11.816,pi),(-3.491,52.07,4.38,6.13,pi),
@@ -159,10 +157,10 @@ def curtain(g,x,y,z,w,h,d):
     if g.lod<2:
         cable(g,(-6.7,43.32,5.08),(-4.4,28.15,3.91),4.93,.035)
         cable(g,(2.47,39.329,4.941),(6.252,20.08,4.181),5.41,.039)
-        for k in range(3):
-            ring(g,(1.61+k*1.88,62.811,8.41),.738,.079,'Steel',UP,16,6)
 
 def observatory(g):
+    from weather_station import lobby
+    lobby(g)
     for i,(kind,params) in enumerate(footprint('Observatory')):
         x,y,z,w,h,d=params
         if kind=='Ladder':ladder(g,i,*params)
@@ -415,13 +413,8 @@ def shelter(g,site,x,y,z,w,h,d):
                 v=[p-RIGHT*.167,p+RIGHT*.167,p-UP*.396+RIGHT*.169-NORTH*.154]
                 mat=('Ochre','Foam','Petrol','Red')[i%4]
                 g.bands([list(reversed(v)),[a+NORTH*.009 for a in reversed(v)]],mat)
-        for j in range(5):
-            x0=x+(j-2)*2.566
-            c=V((x0,y+.016,z-d*.5))
-            material='Canvas' if j%2==0 else 'Petrol'
-            g.beam(c,c-NORTH*2.262-UP*.49,2.561,.067,material)
-            g.box(c-NORTH*2.248-UP*.586,(2.56,.222,.056),material)
-            g.beam(c-UP*.24+RIGHT*1.264,c-NORTH*2.262-UP*.54+RIGHT*1.264,.082,.084,'Engine')
+        from stations import wares
+        wares(g)
     if site in ('Clinic','Workshop'):
         terrace(g,-3.645,top+.089,z+d*.408,4.213,0,563)
         hang(g,x-w*.355,top,z-d*.509,pi,1.634,185)
@@ -505,6 +498,8 @@ def minor(g,site):
                     cable(g,p+UP*6.341,V((-3,3.782,3.82)),1.44,.032)
         else:raise ValueError((site,piece))
     if site=='PumpStation':
+        from stations import plant_pipework
+        plant_pipework(g)
         for i in range(3):
             a=V((-4+.66*i,7.53+.448*i,-5))
             b=V((5+.31*i,7.53+.448*i,6))
@@ -522,12 +517,23 @@ def minor(g,site):
                 for j in range(4):
                     ring(g,q+UP*(.472+.054*j),.177,.028,'Rope',UP,13,5)
     if site in ('Archive','DiveBell'):
+        from stations import marine_lab
+        marine_lab(g,site=='Archive')
         rng=random.Random(741)
-        for i in range(36 if not g.lod else 13 if g.lod==1 else 4):
-            p=V((rng.uniform(-4.83,4.82),-.097,(-1 if i%2 else 1)*(5.76+rng.uniform(-.272,.139))))
+        # Isolated fans in silty corners leave the swimming lane open.
+        for i in range(20 if not g.lod else 9 if g.lod==1 else 4):
+            anchor=rng.choice([(-4.745,-4.182),(-4.151,4.122),(4.35,-3.117),(.419,4.181)])
+            p=V((anchor[0]+rng.uniform(-.771,.776),-.024,anchor[1]+rng.uniform(-.683,.631)))
             for t in range(5):
-                d=radial(t*2.411)
-                card(g,'Bracken',p,d*.529+UP*rng.uniform(.36,1.861),d.cross(UP),.519,.741,.611,2,.19)
+                d=radial(t*2.411+rng.random())
+                v=d*rng.uniform(.247,.528)+UP*rng.uniform(.232,1.26)
+                card(g,'Bracken',p,v,d.cross(UP),rng.uniform(.187,.451),-.714,.726,3,.18)
+                if not g.lod:
+                    u=V((d.x*.191,.356,d.z*.173))
+                    g.pipe(p,p+u,.032,'SeaFan',5,.017)
+                    for j in range(3):
+                        a=p+u*(.387+j*.21)
+                        g.pipe(a,a+d*.149+UP*(.144+j*.063),.023,'Coral',5,.009)
     loot={'Exchange':('Trader',0,1),'Depot':('Tools',-2,1),'PumpStation':('Technology',2,2),
         'Clinic':('Medical',2,-2),'DiveBell':('DeepCache',-2,2),'Archive':('DeepCache',2,3),'Workshop':('Tools',-2,0)}
     name,x,z=loot.get(site,('Supplies',0,0))

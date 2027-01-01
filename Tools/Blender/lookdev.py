@@ -170,6 +170,24 @@ if mode=='Coast':
     for k in range(67):
         x=rng.uniform(-30,32);y=rng.uniform(29,51)
         place('ENV_'+rng.choice(['Laurel','Camphor','Fig','Palm','Coconut']),(x,y,height(x,y)),rng.uniform(0,tau),rng.uniform(.81,1.62))
+elif mode in ('Workshop','Starboard','Pilot','Hull','Locker','Tools'):
+    library('Harbor')
+    if mode=='Workshop':
+        place('BOX_Marine',(0,0,0))
+        place('BOX_DeepCache',(1.348,-.082,0))
+        frame((-1.37,3.126,1.421),(.546,.017,.441),47)
+        floor=Form(0)
+        floor.box((0,-.071,0),(6,.141,6),'Dock')
+        floor.mesh('Steel table',scene.collection)
+    else:
+        place('POI_Freighter',(0,0,0))
+        place('BOX_Marine',(2,3,.023))
+        place('BOX_Tools',(-3,-13,.015))
+        if mode=='Starboard':frame((28.31,55.25,8.231),(0,1.146,5.522),29)
+        if mode=='Pilot':frame((-14.446,-3.491,5.38),(0,-24.29,6.45),34)
+        if mode=='Hull':frame((-48.2,46.122,19.112),(0,-.018,4.84),37)
+        if mode=='Locker':frame((-1.7,-17.811,1.495),(-1.46,-20.71,1.198),27)
+        if mode=='Tools':frame((-4.213,-11.616,1.04),(-3,-13,.41),48)
 else:
     library(mode)
     name=sys.argv[sys.argv.index('--')+2]

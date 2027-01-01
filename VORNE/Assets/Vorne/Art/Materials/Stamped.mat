@@ -37,8 +37,8 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BaseColorMap:
-        m_Texture: {fileID: 2800000, guid: 4d69e5c263faf114689d50a516a9808b, type: 3}
-        m_Scale: {x: 0.41666666, y: 0.41666666}
+        m_Texture: {fileID: 2800000, guid: bf314b8631070ad4687f31e9ceba7242, type: 3}
+        m_Scale: {x: 0.4524887, y: 0.4524887}
         m_Offset: {x: 0, y: 0}
     - _BentNormalMap:
         m_Texture: {fileID: 0}
@@ -73,15 +73,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 4d69e5c263faf114689d50a516a9808b, type: 3}
-        m_Scale: {x: 0.41666666, y: 0.41666666}
+        m_Texture: {fileID: 2800000, guid: bf314b8631070ad4687f31e9ceba7242, type: 3}
+        m_Scale: {x: 0.4524887, y: 0.4524887}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 2800000, guid: 74eeeffd5847a37419f03e2b97d6088c, type: 3}
+        m_Texture: {fileID: 2800000, guid: a8d46be637e75644da065e550f8abd10, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMap:
-        m_Texture: {fileID: 2800000, guid: efab97c7f7ed5b74698d96d2d5552ad0, type: 3}
+        m_Texture: {fileID: 2800000, guid: d70517afb410dd14bb8c3a4705a4976f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMapOS:
@@ -191,7 +191,7 @@ Material:
     - _MetallicRemapMax: 1
     - _MetallicRemapMin: 0
     - _NormalMapSpace: 0
-    - _NormalScale: 1
+    - _NormalScale: 1.12
     - _ObjectSpaceUVMapping: 0
     - _ObjectSpaceUVMappingEmissive: 0
     - _OpaqueCullMode: 2
@@ -206,7 +206,7 @@ Material:
     - _ReceivesSSRTransparent: 0
     - _RefractionModel: 0
     - _Smoothness: 0.34
-    - _SmoothnessRemapMax: 0.86
+    - _SmoothnessRemapMax: 1
     - _SmoothnessRemapMin: 0
     - _SpecularAAScreenSpaceVariance: 0.1
     - _SpecularAAThreshold: 0.2
@@ -245,8 +245,8 @@ Material:
     - _ZTestTransparent: 4
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.8235294, g: 0.81960785, b: 0.8, a: 1}
-    - _Color: {r: 0.8235294, g: 0.81960785, b: 0.8, a: 1}
+    - _BaseColor: {r: 0.9019608, g: 0.8745098, b: 0.8235294, a: 1}
+    - _Color: {r: 0.9019608, g: 0.8745098, b: 0.8235294, a: 1}
     - _DiffusionProfileAsset: {r: 0, g: 0, b: 0, a: 0}
     - _DoubleSidedConstants: {r: 1, g: 1, b: -1, a: 0}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}

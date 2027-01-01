@@ -25,6 +25,7 @@ New-Item $reports -ItemType Directory -Force | Out-Null
 New-Item "$art/Models" -ItemType Directory -Force | Out-Null
 $sets=[ordered]@{
     'leaf_workshop'=''
+    'drydock'=''
     'masks'=''
     'thicket'='Littoral'
     'outcrop'='Outcrop'

@@ -16,12 +16,12 @@ namespace Vorne.Visual
     {
         const int M=WorldMap.ChunkSize, Step=WorldMap.Grid, N=M/Step+1, B=N+2;
         const int Ring=12;
-        public enum Cover : byte { Tuft, Dune, Bush, Fern, Shoal, Kelp }
+        public enum Cover : byte { Tuft, Dune, Bush, Fern, Shoal, Kelp, Strata, Scree, Reed }
         public struct Decoration
         {
             public Cover Kind;
             public Vector3 Pos;
-            public float Size,Yaw;
+            public float Size,Yaw,Tilt;
         }
         sealed class Data
         {
@@ -148,7 +148,7 @@ namespace Vorne.Visual
                 d.Tangent[index]=new Vector4(tx,dx*tx,0,-1);
                 d.UV[index]=new Vector2(x,z);
                 float a0=Coast.Noise(x*.067,z*.067,seed+22),a1=Coast.Noise(x*.144,z*.144,seed+53);
-                float rock=Curve(.31f,.68f,slope+.23f*a0+.095f*a1);
+                float rock=Curve(.28f,.61f,slope+.208f*a0+.131f*a1);
                 float grass=Curve(1.05f,2.52f,h+a0*1.1f+a1*.45f);
                 float grit=Curve(.015f,.8f,a1*.63f+a0*.52f+.28f+(.2f-Math.Abs(h-1)*.056f));
                 if(h<-.16f)grit=Curve(-.8f,.81f,a0+a1*.65f);
@@ -161,7 +161,7 @@ namespace Vorne.Visual
             d.Flora=new List<Decoration>(land?1152:48);
             var rng=new SeedStream(map.Spec.Seed,"littoral",unchecked(at.x*257+at.y));
             var group=new SeedStream(map.Spec.Seed,"sedge",unchecked(at.x*257+at.y));
-            int attempts=land?(int)(2380L*map.Spec.Vegetation/100):47;
+            int attempts=land?(int)(3130L*map.Spec.Vegetation/100):72;
             for(int k=0;k<attempts;k++)
             {
                 float fx=rng.Unit()*M,fz=rng.Unit()*M;
@@ -176,6 +176,20 @@ namespace Vorne.Visual
                 float q=rng.Unit();
                 Cover kind;
                 float size;
+                var normal=d.Normals[i+j*N];
+                if(h>.56f&&normal.y<.923f&&q>.48f)
+                {
+                    // Mineral strata lie flush on the sampled slope. No hidden walkable
+                    // platforms or decorative boulders tall enough to substitute for cover.
+                    bool seam=normal.y<.847f && q>.59f;
+                    float yaw=Mathf.Atan2(normal.x,normal.z)*Mathf.Rad2Deg;
+                    float tilt=Mathf.Acos(normal.y)*Mathf.Rad2Deg;
+                    float scale=seam?group.Range(.74f,1.59f):group.Range(.41f,1.05f);
+                    Vector3 feet=new Vector3(x,h,z)-normal*(scale*.147f);
+                    d.Flora.Add(new Decoration{Kind=seam?Cover.Strata:Cover.Scree,Size=scale,
+                        Yaw=yaw+group.Range(-7,7),Tilt=tilt,Pos=feet});
+                    continue;
+                }
                 if(h<-2.9f)
                 {
                     if(land&&q<.96f||moisture<.17f)continue;
@@ -189,7 +203,7 @@ namespace Vorne.Visual
                 else if(h<1.6f)
                 {
                     if(q<.32f||moisture<.04f)continue;
-                    kind=q>.95?Cover.Fern:Cover.Dune;size=rng.Range(.41f,1.08f);
+                    kind=q>.94?Cover.Fern:q>.71?Cover.Reed:Cover.Dune;size=rng.Range(.47f,1.07f);
                 }
                 else if(q>.964f && moisture>.08f)
                 {
@@ -198,12 +212,12 @@ namespace Vorne.Visual
                 else
                 {
                     if(q<.092f||moisture<-.28f)continue;
-                    kind=moisture>-.12?Cover.Tuft:Cover.Dune;size=rng.Range(.7f,1.35f);
+                    kind=q>.803f?Cover.Reed:moisture>-.12?Cover.Tuft:Cover.Dune;size=rng.Range(.77f,1.3f);
                 }
                 if(kind!=Cover.Shoal&&d.Normals[i+j*N].y<.88f)continue;
                 d.Flora.Add(new Decoration{Kind=kind,Size=size,Yaw=rng.Unit()*360,Pos=new Vector3(x,h-.014f,z)});
                 if(kind!=Cover.Tuft&&kind!=Cover.Dune&&kind!=Cover.Shoal)continue;
-                int count=kind==Cover.Shoal?group.Index(4):moisture>.1f?4:2;
+                int count=kind==Cover.Shoal?group.Index(4):moisture>.1f?6:3;
                 for(int l=0;l<count;l++)
                 {
                     float px=x+group.Range(-.83f,.83f),pz=z+group.Range(-.83f,.83f);
@@ -268,7 +282,7 @@ namespace Vorne.Visual
                 if(Distance(pair.Key,current)>3||pair.Value.Flora==null)continue;
                 foreach(var plant in pair.Value.Flora)
                 {
-                    float reach=plant.Kind==Cover.Bush||plant.Kind==Cover.Fern?94:58;
+                    float reach=plant.Kind==Cover.Strata?156:plant.Kind==Cover.Bush||plant.Kind==Cover.Fern?94:58;
                     if((plant.Pos-focus).sqrMagnitude<reach*reach)near.Add(plant);
                 }
             }

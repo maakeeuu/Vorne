@@ -79,11 +79,13 @@ namespace Vorne.EditorTools
         static void Layer(Material mat,string key,float size,string suffix,float bump=1)
         {
             bool plant=key.StartsWith("@",StringComparison.Ordinal);
-            string id=key.TrimStart('@');
+            bool own=key.StartsWith("#",StringComparison.Ordinal);
+            string id=key.TrimStart('@','#');
+            string art=Root+(plant?"/Botany/":"/Coatings/")+id;
             string albedo="_BaseColorMap"+suffix;
-            mat.SetTexture(albedo,plant?Load<Texture2D>(Root+"/Botany/"+id+".png"):Surface(key,"diff"));
+            mat.SetTexture(albedo,plant||own?Load<Texture2D>(art+".png"):Surface(key,"diff"));
             mat.SetTextureScale(albedo,new Vector2(1/size,1/size));
-            mat.SetTexture("_NormalMap"+suffix,plant?Load<Texture2D>(Root+"/Botany/"+id+"_N.png"):Surface(key,"nor_gl"));
+            mat.SetTexture("_NormalMap"+suffix,plant||own?Load<Texture2D>(art+"_N.png"):Surface(key,"nor_gl"));
             mat.SetFloat("_NormalScale"+suffix,bump);
             if(plant)
             {
@@ -95,9 +97,9 @@ namespace Vorne.EditorTools
             }
             else
             {
-                mat.SetTexture("_MaskMap"+suffix,Load<Texture2D>(Masks+"/"+key+".png"));
+                mat.SetTexture("_MaskMap"+suffix,Load<Texture2D>(own?art+"_M.png":Masks+"/"+key+".png"));
                 mat.SetFloat("_AORemapMin"+suffix,.21f);
-                mat.SetFloat("_SmoothnessRemapMax"+suffix,.86f);
+                mat.SetFloat("_SmoothnessRemapMax"+suffix,own?1:.86f);
             }
         }
 
@@ -111,7 +113,8 @@ namespace Vorne.EditorTools
                 m.SetColor("_BaseColor",Hex(cells.Length>=7?cells[6]:cells[1]));
                 m.SetFloat("_Smoothness",F(cells[2]));
                 m.SetFloat("_Metallic",F(cells[3]));
-                if(cells.Length>=7)Layer(m,cells[4],F(cells[5]),"",cells[4].StartsWith("@")?.68f:1f);
+                if(cells.Length>=7)Layer(m,cells[4],F(cells[5]),"",cells[4].StartsWith("@")?.68f:
+                    cells[4].Contains("denim")?1.46f:cells[4].StartsWith("#")?1.12f:1f);
                 if(cells[0]=="Light"||cells[0]=="Lamp")
                 {
                     m.SetColor("_EmissiveColor",Hex(cells[1]).linear*7200f);

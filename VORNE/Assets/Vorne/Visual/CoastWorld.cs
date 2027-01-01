@@ -87,7 +87,8 @@ namespace Vorne.Visual
         readonly List<Instance> sources=new List<Instance>();
         readonly List<Instance> detail=new List<Instance>(6500);
         readonly List<CoastTiles.Decoration> plants=new List<CoastTiles.Decoration>(6500);
-        readonly string[] plantNames={"ENV_Tuft","ENV_Dune","ENV_Bush","ENV_Fern","ENV_Shoal","ENV_Kelp"};
+        readonly string[] plantNames={"ENV_Tuft","ENV_Dune","ENV_Bush","ENV_Fern","ENV_Shoal","ENV_Kelp",
+            "ENV_Strata","ENV_Scree","ENV_Reed"};
         readonly string[] trees={"ENV_Laurel","ENV_Fig","ENV_Camphor","ENV_Palm","ENV_Coconut"};
         readonly string[] ores={null,null,"ENV_Stone","ENV_Iron","ENV_Sulfur","ENV_Fruit","ENV_Spring"};
         readonly Model[] cover;
@@ -115,19 +116,42 @@ namespace Vorne.Visual
             env.skyType.Override((int)SkyType.HDRI);
             Sky.hdriSky.Override(assets.Sky);
             Sky.skyIntensityMode.Override(SkyIntensityMode.Exposure);
-            Sky.exposure.Override(14.81f);
+            Sky.exposure.Override(14.51f);
             Sky.rotation.Override(172);
             Profile.TryGet(out Exposure);
             Profile.TryGet(out Fog);
             Sun=assets.Sun;Ocean=assets.Ocean;
-            Sun.transform.rotation=Quaternion.Euler(43,-48,0);
-            Exposure.fixedExposure.Override(13.22f);
-            Ocean.scatteringColor=new Color(.054f,.56f,.59f);
-            Ocean.refractionColor=new Color(.19f,.8f,.84f);
+            Sun.transform.rotation=Quaternion.Euler(33,-58,0);
+            Sun.color=new Color(1f,.949f,.85f);
+            Exposure.fixedExposure.Override(13.12f);
+            if(!Profile.TryGet<ScreenSpaceAmbientOcclusion>(out var ao))ao=Profile.Add<ScreenSpaceAmbientOcclusion>();
+            ao.intensity.Override(1.14f);
+            ao.directLightingStrength.Override(.24f);
+            ao.radius.Override(.72f);
+            ao.ghostingReduction.Override(.78f);
+            if(!Profile.TryGet<ContactShadows>(out var contact))contact=Profile.Add<ContactShadows>();
+            contact.enable.Override(QualitySettings.GetQualityLevel()>0);
+            contact.length.Override(.19f);
+            contact.opacity.Override(.78f);
+            contact.maxDistance.Override(39);
+            var contactSetting=Sun.GetComponent<HDAdditionalLightData>().useContactShadow;
+            contactSetting.useOverride=true;
+            contactSetting.@override=true;
+            if(!Profile.TryGet<ColorAdjustments>(out var grade))grade=Profile.Add<ColorAdjustments>();
+            grade.saturation.Override(-7);
+            grade.contrast.Override(3);
+            // Salt spray catches the skylight under awnings and along the lee side.
+            if(!Profile.TryGet<IndirectLightingController>(out var bounce))bounce=Profile.Add<IndirectLightingController>();
+            bounce.indirectDiffuseLightingMultiplier.Override(1.43f);
+            bounce.reflectionLightingMultiplier.Override(1.34f);
+            Fog.meanFreePath.Override(428);
+            Fog.tint.Override(new Color(.82f,.9f,.912f));
+            Ocean.scatteringColor=new Color(.077f,.389f,.417f);
+            Ocean.refractionColor=new Color(.194f,.684f,.711f);
             Ocean.maxRefractionDistance=9.6f;
             Ocean.absorptionDistance=13.2f;
-            Ocean.ambientScattering=.74f;
-            Ocean.directLightBodyScattering=.8f;
+            Ocean.ambientScattering=.56f;
+            Ocean.directLightBodyScattering=.63f;
             Ocean.directLightTipScattering=.92f;
             Ocean.heightScattering=.44f;
             cover=new Model[plantNames.Length];
@@ -168,11 +192,11 @@ namespace Vorne.Visual
             return model;
         }
 
-        static Instance Place(Model model,Vector3 pos,float scale,float angle)
+        static Instance Place(Model model,Vector3 pos,float scale,float angle,float tilt=0)
         {
             float side=model.Height*scale;
             return new Instance {Model=model,Pos=pos,Scale=scale,
-                Matrix=Matrix4x4.TRS(pos,Quaternion.Euler(0,angle,0),new Vector3(scale,scale,scale)),
+                Matrix=Matrix4x4.TRS(pos,Quaternion.Euler(tilt,angle,0),new Vector3(scale,scale,scale)),
                 Bounds=new Bounds(pos+Vector3.up*(side*.31f),Vector3.one*(side*1.35f))};
         }
 
@@ -184,7 +208,7 @@ namespace Vorne.Visual
                 tiles.Collect(eye,plants);lastRevision=tiles.Revision;lastFocus=eye;
                 detail.Clear();
                 foreach(var e in plants)
-                    detail.Add(Place(cover[(int)e.Kind],e.Pos,e.Size,e.Yaw));
+                    detail.Add(Place(cover[(int)e.Kind],e.Pos,e.Size,e.Yaw,e.Tilt));
             }
         }
 

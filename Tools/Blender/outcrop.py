@@ -93,6 +93,33 @@ def spring(g):
     g.socket('Gather',(0,.54,0))
     g.socket('Splash',(0,.216,.268))
 
+def strata(g,rubble=False):
+    rng=random.Random(741 if rubble else 412)
+    if not rubble:
+        for i in range((5,4,3)[g.lod]):
+            w=rng.uniform(.581,1.438)
+            p=V((rng.uniform(-.661,.661),.134-i*.022,-.696+i*.324))
+            stone(g,p,(w,rng.uniform(.171,.274),rng.uniform(.376,.612)),
+                  704+i,'Limestone' if i in (0,1,3) else 'Basalt',(3,2,1)[g.lod],.141,.51)
+    for i in range((13,7,3)[g.lod]):
+        d=rng.uniform(.061,.381)
+        p=V((rng.uniform(-.988,.988),rng.uniform(.108,.199),rng.uniform(-.947,.846)))
+        stone(g,p,(d*.98,.581*d,d*.874),611+i,'Basalt' if i%3 else 'Limestone',2 if not g.lod else 1,.137,.74)
+
+def reed(g):
+    rng=random.Random(16)
+    for i in range((26,13,6)[g.lod]):
+        a=i*2.39
+        out=radial(a)
+        t=rng.uniform(.19,.62)
+        p=out*rng.uniform(.01,.329)-UP*.06
+        v=out*rng.uniform(.048,.462)+UP*t
+        if g.lod==0 and i<6:
+            g.pipe(p,p+v,.0039,'Moss',4,.0021)
+            g.pipe(p+v,p+v+UP*.071,.011,'Cork',4,.0037)
+        card(g,'Sedge' if i%4 else 'Dune',p,v,out.cross(UP),rng.uniform(.253,.454),-.31,.46,
+             2 if not g.lod else 1,.06,.616)
+
 def kelp(g):
     lod=g.lod
     for j in range((13,8,4)[lod]):
@@ -118,4 +145,7 @@ if __name__=='__main__':
     b.add('ENV_Spring',spring,5,(.108,.033,.005))
     b.add('ENV_Shoal',shoal,4,(.07,.028,.007))
     b.add('ENV_Kelp',kelp,5,(.08,.04,.018))
+    b.add('ENV_Strata',strata,5,(.16,.075,.011))
+    b.add('ENV_Scree',lambda g:strata(g,True),4,(.157,.089,.017))
+    b.add('ENV_Reed',reed,3,(.083,.028,.017))
     b.finish()

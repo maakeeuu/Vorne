@@ -53,6 +53,10 @@ namespace Vorne.Runtime
                 views.Add((harbor+new Vector3(0,1.62f,-30),Quaternion.Euler(-4,0,0),"deck"));
                 views.Add((harbor+new Vector3(1.39f,1.62f,4.73f),Quaternion.Euler(-2,1.6f,0),"hatch"));
                 views.Add((harbor+new Vector3(2.07f,1.55f,-4.75f),Quaternion.Euler(28,-1.7f,0),"crate"));
+                views.Add((harbor+new Vector3(1.462f,.88f,-4.01f),Quaternion.Euler(27,28,0),"bag"));
+                views.Add((harbor+new Vector3(-.669f,1.48f,18.001f),Quaternion.Euler(7,-14,0),"bulkhead"));
+                views.Add((harbor+new Vector3(13.71f,5.08f,5.244f),Quaternion.Euler(-8,-31,0),"wheel"));
+                views.Add((harbor+new Vector3(-25.971f,9.21f,-46.245f),Quaternion.Euler(3,27,0),"hull"));
                 views.Add((harbor+new Vector3(-37,1.1f,-59),Quaternion.Euler(-7,45,0),"channel"));
                 var dive=client.Map.Sites[6];
                 views.Add((new Vector3(dive.Center.X,-4.8f,dive.Center.Z-8),Quaternion.Euler(4,0,0),"under"));
@@ -65,6 +69,32 @@ namespace Vorne.Runtime
                 views.Add((new Vector3(r.Center.X+23,2.1f,r.Center.Z-54),Quaternion.Euler(-21,-22,0),"tower"));
                 var hub=client.Map.Sites[2];
                 views.Add((new Vector3(hub.Center.X+3.64f,hub.Surface+1.62f,hub.Center.Z-9.16f),Quaternion.Euler(-3,-17,0),"market"));
+                void Frame(SiteKind kind,Vector3 position,Vector3 focus,string key)
+                {
+                    foreach(var site in client.Map.Sites)
+                    {
+                        if(site.Kind!=kind)continue;
+                        var center=new Vector3(site.Center.X,site.Surface,site.Center.Z);
+                        var rot=Quaternion.Euler(0,site.Turn*90,0);
+                        views.Add((center+rot*position,Quaternion.LookRotation(rot*(focus-position),Vector3.up),key));
+                        break;
+                    }
+                }
+                Frame(SiteKind.Exchange,new Vector3(-5.3f,1.61f,-16.88f),new Vector3(-.6f,3.1f,0),"quay");
+                Frame(SiteKind.Exchange,new Vector3(1.982f,1.68f,-2.926f),new Vector3(.138f,1.477f,.032f),"stock");
+                Frame(SiteKind.PumpStation,new Vector3(19,1.72f,-17),new Vector3(0,6,0),"pump");
+                Frame(SiteKind.Clinic,new Vector3(6,1.4f,-12),new Vector3(0,2,0),"clinic");
+                Frame(SiteKind.DiveBell,new Vector3(6.6f,5.5f,-11.33f),new Vector3(-1,2.7f,0),"bell");
+                Frame(SiteKind.Skiff,new Vector3(7,.5f,-10.51f),new Vector3(0,.71f,0),"tender");
+                Frame(SiteKind.Skiff,new Vector3(4.41f,1.59f,-7.95f),new Vector3(-.69f,1.04f,.707f),"pilot");
+                Frame(SiteKind.Skiff,new Vector3(-1.04f,1.63f,-2.27f),new Vector3(.112f,1.58f,2.48f),"pilotdeck");
+                Frame(SiteKind.Skiff,new Vector3(3.43f,.36f,9.89f),new Vector3(0,1.037f,4.07f),"aft");
+                Frame(SiteKind.Skiff,new Vector3(-8.08f,2.24f,6.51f),new Vector3(.32f,.951f,.011f),"stern");
+                Frame(SiteKind.Skiff,new Vector3(-6.43f,2.48f,-8.25f),new Vector3(.69f,1.328f,1.044f),"launch");
+                Frame(SiteKind.Skiff,new Vector3(-2.063f,1.393f,-2.661f),new Vector3(-.311f,1.05f,2.278f),"foresail");
+                Frame(SiteKind.Observatory,new Vector3(11.614f,.71f,16.186f),new Vector3(8.44f,.98f,9.117f),"landing");
+                Frame(SiteKind.Beacon,new Vector3(7,.931f,-18.54f),new Vector3(0,5.21f,0),"light");
+                Frame(SiteKind.Freighter,new Vector3(-3.17f,1.64f,-22.54f),new Vector3(2.94f,1.44f,-21.32f),"tank");
                 firstFrame=now;
                 string subset=SessionPaths.Argument("views");
                 if(subset!=null)
