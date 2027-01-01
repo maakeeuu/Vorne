@@ -13,6 +13,8 @@
 /VORNE/.utmp/
 /VORNE/.codex/
 /VORNE/.agents/
+/VORNE/.vsconfig
+/VORNE/ProjectSettings/PackageManager.policy
 /VORNE/*.csproj
 /VORNE/*.sln*
 /VORNE/*.user*
