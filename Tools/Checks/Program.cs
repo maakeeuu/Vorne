@@ -22,6 +22,7 @@ internal static partial class Checks
         try
         {
             Kit(folder);
+            CheckHosting(folder);
             Seeds(folder, args.Length > 1 ? int.Parse(args[1]) : 110);
             Console.WriteLine($"PASS {checks} assertions");
             return 0;
