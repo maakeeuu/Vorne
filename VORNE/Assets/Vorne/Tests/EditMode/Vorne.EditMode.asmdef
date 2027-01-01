@@ -1,0 +1,7 @@
+{
+    "name": "Vorne.EditMode",
+    "references": ["Vorne.Domain"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}
