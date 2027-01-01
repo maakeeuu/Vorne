@@ -63,7 +63,29 @@ namespace Vorne.Domain
             }
             void Deck(float w,float d,bool dock=true)
             {
-                Add(Part.Deck,0,-.52f,0,w,.52f,d);
+                if(kind==SiteKind.Freighter||kind==SiteKind.Skiff)
+                {
+                    // Stations shared with Blender. Narrow transverse slices at
+                    // the bow keep players and boats clear of invisible corners.
+                    bool large=kind==SiteKind.Freighter;
+                    float[] z={-1,-.98f,-.94f,-.892f,-.817f,-.751f,-.63f,.62f,.83f,.931f,.98f,1};
+                    float[] breadth={.117f,.275f,.527f,.726f,.889f,.964f,1,1,.984f,.935f,.85f,.746f};
+                    for(int i=1;i<z.Length;i++)
+                    {
+                        int steps=large&&i<=5?4:large&&i>=9?2:1;
+                        for(int j=0;j<steps;j++)
+                        {
+                            float t=(j+.5f)/steps;
+                            float dz=d*.5f*(z[i]-z[i-1])/steps;
+                            float center=d*.5f*z[i-1]+dz*(j+.5f);
+                            float width=w*(breadth[i-1]+t*(breadth[i]-breadth[i-1]));
+                            Add(Part.Deck,0,-.36f,center,width,.36f,dz+.003f);
+                            float bottom=large?-6:-2;
+                            Add(Part.Hull,0,bottom,center*.974f,width*.964f,-bottom-.36f,dz*.974f+.003f);
+                        }
+                    }
+                }
+                else Add(Part.Deck,0,-.52f,0,w,.52f,d);
                 if(!dock) return;
                 foreach(float sign in new[]{-1f,1f})
                 {
@@ -88,11 +110,14 @@ namespace Vorne.Domain
             {
                 case SiteKind.Freighter:
                     Deck(14,68);
-                    Add(Part.Hull,0,-6,0,13.8f,5.5f,67.6f);
                     foreach(float side in new[]{-1f,1f})
                     {
-                        Add(Part.Rail,side*6.87f,0,-17.5f,.16f,1,29);
-                        Add(Part.Rail,side*6.87f,0,17.5f,.16f,1,29);
+                        Add(Part.Rail,side*6.87f,0,-13.75f,.16f,1,21.5f);
+                        Add(Part.Rail,side*6.87f,0,15.5f,.16f,1,25);
+                        Add(Part.Rail,side*6.48f,0,-26,.34f,1,3);
+                        Add(Part.Rail,side*5.61f,0,-28.85f,.46f,1,2.7f);
+                        Add(Part.Rail,side*4.44f,0,-31,.49f,1,1.66f);
+                        Add(Part.Rail,side*6.62f,0,30,.33f,1,4);
                     }
                     Add(Part.Cargo,3.8f,0,-18,2.45f,2.6f,12);
                     Add(Part.Cargo,-3.6f,0,-12,2.45f,2.6f,6);
@@ -178,7 +203,7 @@ namespace Vorne.Domain
                     Deck(5,5);Add(Part.Girder,1.6f,-2,1.6f,.68f,6,.68f);
                     break;
                 case SiteKind.Skiff:
-                    Deck(5,12);Add(Part.Hull,0,-2,0,4.8f,1.5f,11.8f);Add(Part.Tower,0,0,4,3.4f,2.35f,3);
+                    Deck(5,12);Add(Part.Tower,0,0,4,3.4f,2.35f,3);
                     break;
                 default:throw new ArgumentOutOfRangeException(nameof(kind));
             }

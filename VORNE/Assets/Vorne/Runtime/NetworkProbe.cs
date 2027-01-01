@@ -31,10 +31,10 @@ namespace Vorne.Runtime
             testPin=SessionPaths.Argument("pinned");
             pass=Environment.GetEnvironmentVariable("VORNE_PROBE_PASSWORD")??"";
             Environment.SetEnvironmentVariable("VORNE_PROBE_PASSWORD",null);
-            if(scenario=="listen")
+            if(scenario=="listen"||scenario=="coast")
             {
                 string slot="Laguna";
-                StartHost(slot,paths.Read(slot)??new Rules{Listed=true,Port=port});
+                StartHost(slot,paths.Read(slot)??new Rules{Listed=scenario=="listen",Port=port});
                 testPin=host.Fingerprint;
             }
             if(scenario=="resume")
@@ -45,7 +45,12 @@ namespace Vorne.Runtime
                 startTick=long.Parse(state[5]);
                 resumed=1;
             }
-            limit=Time.realtimeSinceStartupAsDouble+55+hold;
+            if(scenario=="coast")
+            {
+                QualitySettings.SetQualityLevel(int.Parse(SessionPaths.Argument("preset","1")),true);
+                QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
+            }
+            limit=Time.realtimeSinceStartupAsDouble+55+hold+(scenario=="coast"?260:0);
             Debug.Log("VORNE PROBE begin "+scenario);
             retryAt=Time.realtimeSinceStartupAsDouble;
         }
@@ -95,6 +100,7 @@ namespace Vorne.Runtime
                 throw new IOException("Session rejected "+reason);
             }
             if(!client.Active)return;
+            if(scenario=="coast"){ReviewCoast(now);return;}
             var me=client.Me;
             if(phase==0)
             {

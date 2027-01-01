@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 50354316}
   - component: {fileID: 50354315}
   - component: {fileID: 50354314}
+  - component: {fileID: 50354318}
   m_Layer: 0
   m_Name: First person
   m_TagString: MainCamera
@@ -329,7 +330,7 @@ Camera:
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
   m_TargetEye: 3
-  m_HDR: 1
+  m_HDR: 0
   m_AllowMSAA: 0
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
@@ -351,6 +352,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &50354318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50354313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ea827182f59ac249989058c623f828a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vorne.Visual.HarborAssets
+  Models:
+  - {fileID: -6139878345974297384, guid: 5f6acc5d1d47b024d8ef95dc6fb4177e, type: 3}
+  - {fileID: -2145696294239668151, guid: 220574782be9dcf408cc9285723373a9, type: 3}
+  - {fileID: 1551742214220907746, guid: b705291c690ea0c4ab6d1c2efb179bfb, type: 3}
+  - {fileID: 3762990378837368110, guid: 5526c6a08e0aca64098294ebb471de3e, type: 3}
+  - {fileID: 1054673903362013987, guid: 202c2d2f7fbdd9f44b87023669c72308, type: 3}
+  - {fileID: -168735775288373823, guid: b01d0f822810baa459e3c71725fc9eaa, type: 3}
+  - {fileID: 3848347272143023269, guid: 901031103103aba4baa281742b227927, type: 3}
+  - {fileID: 8371006447651536730, guid: ccdf71c63c4c88d448077432d18c69c4, type: 3}
+  - {fileID: -4801095891429703160, guid: 07bee20ce8ecf41488ee321c4f33738b, type: 3}
+  - {fileID: 6204749515550690128, guid: 4a950619581fc7743982902cd303853e, type: 3}
+  - {fileID: -8622118267238290502, guid: 6bf17ea65c2b92d47bd87980d8a3730c, type: 3}
+  - {fileID: -4125184948991062781, guid: c9f5b6c10967fc74f9dbad23c8751682, type: 3}
+  - {fileID: 5329518454855791640, guid: bad3703772809d64b9251b647463ca3a, type: 3}
+  - {fileID: -4423062145939122941, guid: 7e66b4726da37804dae756a56cdd0825, type: 3}
+  - {fileID: 7248208281411542100, guid: ca793772c6cfdf445a41d2a6d4efb0e4, type: 3}
+  - {fileID: 7635622082082797588, guid: 65c2280d39082214f9ad905b17ced4db, type: 3}
+  - {fileID: -3764191790355617990, guid: 935144b02b0a8c542ae9389b2448ad3b, type: 3}
+  - {fileID: 3918060608432390805, guid: e66797ca3774a28418809ee96fb64df2, type: 3}
+  - {fileID: 8142613529265589042, guid: 332c78af4704eef47b49aea85bf93073, type: 3}
+  - {fileID: 9066320681754426629, guid: c46ed860eb2f07f41909916b6a5ce64e, type: 3}
+  - {fileID: 8443085392351680644, guid: bd80f0e1785d7d14c933dd76a07e6e7a, type: 3}
+  - {fileID: -6851273076010144309, guid: 370595195c3781c4a8102a4cd7e8b2a4, type: 3}
+  - {fileID: 8834593683990469980, guid: c870267f932bde341a35e16e4483fe3e, type: 3}
+  - {fileID: 6171677741156148848, guid: dad724651b7f6fc4ebd1a3447e8d9a2d, type: 3}
+  - {fileID: 8926132023715987446, guid: 80709bca335a1594ab6905c20ae1f19b, type: 3}
+  - {fileID: -2084165198127317945, guid: e102eee80e1f75f4988e53f5568a2875, type: 3}
+  - {fileID: -3418545926949317507, guid: 3fbcd918267b1f245956c0879a6300fb, type: 3}
+  - {fileID: 9013278307680494529, guid: e5c51bfe00b49184e8f072ccc62b3b7f, type: 3}
+  - {fileID: -6311983241069164776, guid: 083fae9088c464f4d905a6f4cbef9b11, type: 3}
+  - {fileID: -1800211713292183460, guid: 8bf36c54085d1b749b5657da3d848671, type: 3}
+  - {fileID: 3530825453768114271, guid: f3348a1a7f3cdfb4abfbaaeb5c7f04f8, type: 3}
+  - {fileID: 2764295026724609427, guid: 91c78e71fdc1dd54695dd76d9560243f, type: 3}
+  - {fileID: -6062624129314176539, guid: e37a253821c111b49b026456ecee22da, type: 3}
+  - {fileID: -3497139152795622095, guid: fbae08a05d906554bb8cf99618271370, type: 3}
+  - {fileID: -7233115949160414572, guid: 7cdb1d9532c45c44ab717b7e444ca17e, type: 3}
+  - {fileID: 3247680784737796399, guid: 59dc394ca5d34414c977ef657f4e0bf8, type: 3}
+  - {fileID: 7444003161104654243, guid: e23c6af8e92e4624e803b2cd93a5b76b, type: 3}
+  Ground: {fileID: 2100000, guid: 08ada4dcd08ca6644b6c3e0de74428cf, type: 2}
+  Sky: {fileID: 8900000, guid: 793d9db87d4455244981088981bb9814, type: 3}
+  Air: {fileID: 1771419642}
+  Ocean: {fileID: 1698021872}
+  Sun: {fileID: 1972710624}
+  Camera: {fileID: 50354316}
 --- !u!1 &1698021871
 GameObject:
   m_ObjectHideFlags: 0

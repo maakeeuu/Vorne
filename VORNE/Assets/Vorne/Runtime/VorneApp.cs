@@ -94,6 +94,17 @@ namespace Vorne.Runtime
             catch(Exception e){Fatal(e);}
         }
         double nextStopCheck;
+#if !UNITY_SERVER
+        void LateUpdate()
+        {
+            if(ending)return;
+#if VORNE_QA
+            if(scenario!=null){DisplayReview();return;}
+#endif
+            DrawView();
+        }
+#endif
+        partial void DrawView();
         void Fatal(Exception e)
         {
             Debug.LogError("VORNE STOP "+e.GetType().Name+" "+e.Message+"\n"+e.StackTrace);
