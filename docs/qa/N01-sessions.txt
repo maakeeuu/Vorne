@@ -1,0 +1,69 @@
+[dedicated]
+VORNE READY protocol=1 port=27930 listed=False locked=True seed=731 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 world=24d212cfddb84fbea88da76fb797d36d tick=0 recovered=False
+VORNE HOST tick=0 online=0 peers=0 rejected=0 saves=1 lastSaveMs=4.78 tickMaxMs=0.000 over=0 tx=0 rx=0
+VORNE HOST tick=116 online=1 peers=2 rejected=0 saves=2 lastSaveMs=8.98 tickMaxMs=0.857 over=0 tx=22435 rx=364
+VORNE HOST tick=117 online=2 peers=2 rejected=0 saves=2 lastSaveMs=8.98 tickMaxMs=1.659 over=0 tx=22612 rx=430
+VORNE HOST tick=238 online=1 peers=1 rejected=5 saves=4 lastSaveMs=9.05 tickMaxMs=1.659 over=0 tx=42618 rx=6364
+VORNE HOST tick=293 online=2 peers=2 rejected=5 saves=4 lastSaveMs=9.05 tickMaxMs=1.659 over=0 tx=55853 rx=7798
+VORNE HOST tick=294 online=1 peers=1 rejected=5 saves=4 lastSaveMs=9.05 tickMaxMs=1.659 over=0 tx=55998 rx=7821
+VORNE HOST tick=594 online=1 peers=1 rejected=5 saves=5 lastSaveMs=8.72 tickMaxMs=1.659 over=0 tx=66696 rx=14466
+VORNE HOST tick=628 online=0 peers=0 rejected=5 saves=6 lastSaveMs=8.41 tickMaxMs=1.659 over=0 tx=67912 rx=15246
+VORNE SAVED tick=703 world=24d212cfddb84fbea88da76fb797d36d saves=7 rejected=5
+[duplicate]
+VORNE PROBE begin duplicate
+VORNE FOUND listed=False locked=True players=2 size=1000
+VORNE PASS duplicate refused Duplicate
+[guest]
+VORNE PROBE begin stay
+VORNE FOUND listed=True locked=False players=1 size=1000
+VORNE JOIN id=200004 world=e77fef1b22884776b179396041cbd25e tick=36 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=-96.419,1.251,96.119 age=0.251
+VORNE TRAFFIC rttMs=17 ack=90 rx=14581 tx=2191 remotes=0
+VORNE PASS stay active
+[listen]
+VORNE READY protocol=1 port=27934 listed=True locked=False seed=731 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 world=e77fef1b22884776b179396041cbd25e tick=0 recovered=False
+VORNE PROBE begin listen
+VORNE HOST tick=0 online=0 peers=0 rejected=0 saves=1 lastSaveMs=3.95 tickMaxMs=0.000 over=0 tx=0 rx=0
+VORNE FOUND listed=True locked=False players=0 size=1000
+VORNE HOST tick=5 online=1 peers=1 rejected=0 saves=1 lastSaveMs=3.95 tickMaxMs=0.236 over=0 tx=11306 rx=180
+VORNE JOIN id=200001 world=e77fef1b22884776b179396041cbd25e tick=6 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=8.974,1.201,-157.430 age=0.183
+VORNE HOST tick=36 online=2 peers=2 rejected=0 saves=1 lastSaveMs=3.95 tickMaxMs=1.821 over=0 tx=23822 rx=998
+VORNE HOST tick=126 online=1 peers=1 rejected=0 saves=3 lastSaveMs=10.31 tickMaxMs=1.821 over=0 tx=30239 rx=5030
+VORNE TRAFFIC rttMs=16 ack=420 rx=26356 tx=9505 remotes=0
+VORNE PASS listen active
+VORNE SAVED tick=426 world=e77fef1b22884776b179396041cbd25e saves=4 rejected=0
+[move]
+VORNE PROBE begin move
+VORNE FOUND listed=False locked=True players=0 size=1000
+VORNE JOIN id=200004 world=24d212cfddb84fbea88da76fb797d36d tick=118 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=-96.419,1.251,96.119 age=1.387
+VORNE RESULT number=1 action=Transfer reason=None
+VORNE RESULT number=1 action=Transfer reason=Stale
+VORNE RESULT number=2 action=Take reason=TooFar
+VORNE TRAFFIC rttMs=17 ack=120 rx=15822 tx=2985 remotes=0
+VORNE FOUND listed=False locked=True players=1 size=1000
+VORNE JOIN id=200004 world=24d212cfddb84fbea88da76fb797d36d tick=294 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=-93.675,0.610,93.383 age=0.851
+VORNE PASS move continuity 1
+[peer]
+VORNE PROBE begin stay
+VORNE FOUND listed=False locked=True players=0 size=1000
+VORNE JOIN id=200001 world=24d212cfddb84fbea88da76fb797d36d tick=118 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=8.974,1.201,-157.430 age=1.384
+VORNE TRAFFIC rttMs=17 ack=510 rx=29578 tx=11538 remotes=0
+VORNE PASS stay active
+[reject]
+VORNE PROBE begin reject
+VORNE FOUND listed=False locked=True players=2 size=1000
+VORNE PASS reject refused InvalidPassword
+[restart]
+VORNE READY protocol=1 port=27930 listed=False locked=True seed=731 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 world=24d212cfddb84fbea88da76fb797d36d tick=703 recovered=False
+VORNE HOST tick=703 online=0 peers=0 rejected=0 saves=0 lastSaveMs=0.00 tickMaxMs=0.000 over=0 tx=0 rx=0
+VORNE HOST tick=760 online=1 peers=1 rejected=0 saves=0 lastSaveMs=0.00 tickMaxMs=1.644 over=0 tx=11306 rx=215
+VORNE HOST tick=762 online=0 peers=0 rejected=0 saves=0 lastSaveMs=0.00 tickMaxMs=2.423 over=0 tx=11377 rx=216
+VORNE SAVED tick=829 world=24d212cfddb84fbea88da76fb797d36d saves=2 rejected=0
+[restore]
+VORNE PROBE begin resume
+VORNE FOUND listed=False locked=True players=0 size=1000
+VORNE JOIN id=200004 world=24d212cfddb84fbea88da76fb797d36d tick=762 manifest=8D9782DEC39DF179D72CE7D58D61E612B43DB534DA3B45D170FE8F989597B699 pos=-93.675,0.610,93.383 age=0.893
+VORNE PASS resume continuity 1
+[version]
+VORNE PROBE begin version
+VORNE FOUND listed=False locked=True players=2 size=1000
+VORNE PASS version refused Incompatible

@@ -1,0 +1,6 @@
+{
+    "name": "Vorne.Networking",
+    "rootNamespace": "Vorne.Networking",
+    "references": ["Vorne.Domain", "Unity.Networking.Transport", "Unity.Collections"],
+    "autoReferenced": true
+}

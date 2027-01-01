@@ -1,0 +1,6 @@
+{
+    "name": "Vorne.PlayMode",
+    "references": ["Vorne.Domain", "Vorne.Networking", "Unity.RenderPipelines.HighDefinition.Runtime"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

@@ -14,7 +14,21 @@ namespace Vorne.Domain
         public const int MaxPlayers=24;
         public const int MaxFrame=16000;
         public static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
-        public static readonly string Content=Digest.Of("VORNE:1|islands:"+WorldSpec.Generation+"|layout:1");
+        public static readonly string Content=ContentHash();
+        static string ContentHash()
+        {
+            using var buffer=new MemoryStream();
+            using var w=new BinaryWriter(buffer,Utf8,true);
+            w.Write(SaveVersion);w.Write(WorldSpec.Generation);w.Write(Bag.PlayerSize);
+            for(int i=1;i<=Catalog.Count;i++)
+            {
+                Definition d=Catalog.Get((Item)i);
+                w.Write(i);w.Write(((Item)i).ToString());w.Write(d.Limit);
+                w.Write(d.Wear);w.Write(d.Equipment);
+            }
+            w.Flush();
+            return Digest.Of(buffer.ToArray());
+        }
         public static bool Finite(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v);
         public static float Clamp(float v,float low,float high) => Math.Max(low,Math.Min(high,v));
         public static bool Range(float v,float low,float high) => v>=low && v<=high;

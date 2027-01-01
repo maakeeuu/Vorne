@@ -2,7 +2,8 @@ param(
     [ValidateSet('Validate','Client','Server','EditMode','PlayMode','All')]
     [string]$Task='Validate',
     [string]$Editor,
-    [string]$Out
+    [string]$Out,
+    [switch]$QA
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -21,12 +22,14 @@ $editorVersion=(Get-Item -LiteralPath $Editor).VersionInfo.ProductVersion
 if(!$editorVersion.StartsWith($version)){throw "Expected $version, found $editorVersion"}
 $env:UV_THREADPOOL_SIZE='20'
 $env:VORNE_BUILD_ROOT=$Out
+$env:VORNE_QA=if($QA){'1'}else{'0'}
 New-Item -ItemType Directory -Force -Path "$Out/Reports" |Out-Null
 if($Task -eq 'All'){$tasks=@('Validate','EditMode','PlayMode','Server','Client')}else{$tasks=@($Task)}
 foreach($step in $tasks) {
     $log=Join-Path "$Out/Reports" "$step.log"
     $params=@('-batchmode','-projectPath',('"{0}"' -f $project),'-logFile',('"{0}"' -f $log),'-job-worker-count','5')
     if($step -in 'EditMode','PlayMode') {
+        $params+=@('-standaloneBuildSubtarget','Player')
         $result=Join-Path "$Out/Reports" "$step.xml"
         $params+=@('-runTests','-testPlatform',$step,'-testResults',('"{0}"' -f $result))
         if($step -eq 'EditMode'){$params+='-nographics'}

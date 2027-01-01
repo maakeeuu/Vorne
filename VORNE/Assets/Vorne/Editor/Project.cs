@@ -195,6 +195,8 @@ namespace Vorne.EditorTools
             string output=Path.Combine(root,server ? "Server/VorneServer.exe":"Client/Vorne.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             BuildPlayerOptions options=new BuildPlayerOptions {
+                extraScriptingDefines=Environment.GetEnvironmentVariable("VORNE_QA")=="1"
+                    ? new[]{"VORNE_QA"} : Array.Empty<string>(),
                 scenes=new[]{server?ServerScene:ClientScene},
                 locationPathName=output, target=BuildTarget.StandaloneWindows64,
                 subtarget=(int)(server?StandaloneBuildSubtarget.Server:StandaloneBuildSubtarget.Player),
