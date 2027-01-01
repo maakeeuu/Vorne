@@ -40,6 +40,19 @@ namespace Vorne.Tests
         }
 
         [Test]
+        public void GroveAtSlopeCutoffUsesExactGridGradient()
+        {
+            // W02-R case 167. The centred difference at (160.97, -392.12)
+            // has a slope of 0.5600000474. It must not be rounded down to 56%.
+            var spec=WorldSpec.Default(-1351457848,1900);
+            spec.Depth=34;spec.Vegetation=91;spec.WaterPercent=76;
+            spec.Channel=30;spec.MinorSites=8;spec.Districts=2;
+            var world=WorldMap.Create(spec);
+            Assert.AreEqual("A0033428FA34AB3CF49786BA8DCFB4F5E4426E578463A8E37BD3811F91A968B4",world.Hash);
+            Assert.IsFalse(Array.Exists(world.Nodes,n=>n.At.Distance2(160.97f,-392.12f)<.001f));
+        }
+
+        [Test]
         public void CancelAndRejectImpossibleMaps()
         {
             var s=WorldSpec.Default(731);

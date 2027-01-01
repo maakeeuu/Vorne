@@ -98,7 +98,7 @@ Freighter,Girder,-4,8,17,0.68,16,0.68
 Observatory,Deck,0,-0.26,0,22,0.52,22
 Observatory,Ladder,0,-1.375,-11.45,1.2,2.85,0.9
 Observatory,Ladder,-11.45,-1.375,0,0.9,2.85,1.2
-Observatory,Ladder,0,-1.375,11.45,1.2,2.85,0.9
+Observatory,Ladder,8.5,-1.375,11.45,1.2,2.85,0.9
 Observatory,Ladder,11.45,-1.375,0,0.9,2.85,1.2
 Observatory,Tower,0,13.5,8,13,91,5.5
 Observatory,Slab,-2.6,3.845,0.5,16.8,0.31,16
@@ -251,7 +251,7 @@ Skiff,Ladder,0,-1.375,-6.45,1.2,2.85,0.9
 Skiff,Ladder,-2.95,-1.375,0,0.9,2.85,1.2
 Skiff,Ladder,0,-1.375,6.45,1.2,2.85,0.9
 Skiff,Ladder,2.95,-1.375,0,0.9,2.85,1.2
-Skiff,Tower,0,1.175,4,3.4,2.35,3
+Skiff,Tower,0,1.175,3.35,3.4,2.35,3
 Archive,Deck,0,-0.26,0,16,0.52,14
 Archive,Panel,0,2.32,6,13,4.7,0.25
 Archive,Panel,-6.5,2.35,1,0.24,4.7,10

@@ -84,17 +84,37 @@ namespace Vorne.Domain
 
         // Generated sockets use centimetre coordinates and integer barycentric
         // weights. Mono and CoreCLR may round intermediate float products differently.
-        public float SocketHeight(Point at)
+        const int StrideCm=Grid*100;
+        // Exact numerator in centimetres times StrideCm. Keep the fractional
+        // part for slope tests, even when the displayed height rounds to mm.
+        int SocketNumerator(int ix,int iz)
         {
-            const int stride=Grid*100;
-            int ix=(int)Math.Round(at.X*100d), iz=(int)Math.Round(at.Z*100d);
+            const int stride=StrideCm;
             int left=(int)Math.Floor((double)ix/stride)*Grid, lower=(int)Math.Floor((double)iz/stride)*Grid;
             int u=ix-left*100,v=iz-lower*100;
             int Cm(int x,int z)=>(int)Math.Round(Sample(x,z)*100d);
             int b=Cm(left+Grid,lower), c=Cm(left,lower+Grid);
             int sum=u+v<=stride ? Cm(left,lower)*(stride-u-v)+b*u+c*v :
                 Cm(left+Grid,lower+Grid)*(u+v-stride)+b*(stride-v)+c*(stride-u);
-            return (float)(Math.Round(sum*10d/stride)/1000d);
+            return sum;
+        }
+
+        static int Centimetres(float v)=>(int)Math.Round(v*100d);
+        public float SocketHeight(Point at)
+        {
+            int numerator=SocketNumerator(Centimetres(at.X),Centimetres(at.Z));
+            return (float)(Math.Round(numerator*10d/StrideCm)/1000d);
+        }
+
+        // The central difference spans two metres. Compare squared slopes on
+        // the centimetre grid without sqrt or runtime-dependent float products.
+        bool SteeperThan(Point at,int percent)
+        {
+            int x=Centimetres(at.X),z=Centimetres(at.Z);
+            long dx=SocketNumerator(x+100,z)-SocketNumerator(x-100,z);
+            long dz=SocketNumerator(x,z+100)-SocketNumerator(x,z-100);
+            long limit=2L*percent*StrideCm;
+            return dx*dx+dz*dz>limit*limit;
         }
 
         public float Sample(float x,float z)

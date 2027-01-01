@@ -152,7 +152,7 @@ namespace Vorne.Domain
                         at=island.Center.Offset(angle,a).Rounded();
                         float h=Height(at.X,at.Z);
                         if(h<1.1f) continue;
-                        if(h>2.3f || Slope(at.X,at.Z)>.32f) break;
+                        if(h>2.3f || SteeperThan(at,32)) break;
                         var exit=at.Offset(angle,17);
                         if(Height(exit.X,exit.Z)>-.6f) break;
                         found=true;break;
@@ -178,7 +178,7 @@ namespace Vorne.Domain
             {
                 pt=pt.Rounded();
                 float h=SocketHeight(pt);
-                if(h<.52f || Slope(pt.X,pt.Z)>.56f) return false;
+                if(h<.52f || SteeperThan(pt,56)) return false;
                 foreach(var start in Starts)
                     if(TooClose(start,pt,380)) return false;
                 int cm=(int)Math.Round(clearance*100d);

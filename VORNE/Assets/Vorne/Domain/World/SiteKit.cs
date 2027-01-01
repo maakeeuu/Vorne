@@ -89,7 +89,9 @@ namespace Vorne.Domain
                 if(!dock) return;
                 foreach(float sign in new[]{-1f,1f})
                 {
-                    Add(Part.Ladder,0,-2.8f,sign*(d*.5f+.45f),1.2f,2.85f,.9f);
+                    // The rear of the observatory is backed by the service tower.
+                    float landing=kind==SiteKind.Observatory&&sign>0 ? 8.5f:0;
+                    Add(Part.Ladder,landing,-2.8f,sign*(d*.5f+.45f),1.2f,2.85f,.9f);
                     Add(Part.Ladder,sign*(w*.5f+.45f),-2.8f,0,.9f,2.85f,1.2f);
                 }
             }
@@ -203,7 +205,7 @@ namespace Vorne.Domain
                     Deck(5,5);Add(Part.Girder,1.6f,-2,1.6f,.68f,6,.68f);
                     break;
                 case SiteKind.Skiff:
-                    Deck(5,12);Add(Part.Tower,0,0,4,3.4f,2.35f,3);
+                    Deck(5,12);Add(Part.Tower,0,0,3.35f,3.4f,2.35f,3);
                     break;
                 default:throw new ArgumentOutOfRangeException(nameof(kind));
             }
