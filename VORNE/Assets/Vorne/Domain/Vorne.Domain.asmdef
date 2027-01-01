@@ -1,0 +1,5 @@
+{
+    "name": "Vorne.Domain",
+    "rootNamespace": "Vorne.Domain",
+    "noEngineReferences": true
+}
