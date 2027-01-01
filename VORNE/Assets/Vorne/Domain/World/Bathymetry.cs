@@ -17,25 +17,25 @@ namespace Vorne.Domain
         // The entire coast lies inside the reserved disk even at the largest warp.
         public float Inland(float x, float z)
         {
-            float a = x-Center.X, b = z-Center.Z;
-            float d = (float)Math.Sqrt(a*a + b*b);
-            if (d > Radius + 55) return Radius - d;
-            float u = a/Radius, v = b/Radius;
-            float large = Coast.Noise(u*2.35f,v*2.35f,Key);
-            float small = Coast.Noise(u*6.6f,v*6.6f,Key+3);
-            float detail = Coast.Noise(a*.081f,b*.081f,Key+7);
-            float radial = .888f + .135f*large + .066f*small + .034f*detail;
-            return Radius*Math.Min(.999f,radial) - d;
+            double a = (double)x-Center.X, b = (double)z-Center.Z;
+            double d = Math.Sqrt(a*a+b*b);
+            if (d > Radius + 55) return (float)(Radius-d);
+            double u=a/Radius,v=b/Radius;
+            double large=Coast.Noise(u*2.35,v*2.35,Key);
+            double small=Coast.Noise(u*6.6,v*6.6,Key+3);
+            double detail=Coast.Noise(a*.081,b*.081,Key+7);
+            double radial=.888+.135*large+.066*small+.034*detail;
+            return (float)(Radius*Math.Min(.999,radial)-d);
         }
 
         public float Land(float x,float z,float inland)
         {
-            float shore = inland*.175f + .34f*Coast.Noise(x*.068f,z*.068f,Key+8)*Coast.Saturate(inland*.2f);
-            float s = Coast.Saturate((inland-12)/Math.Max(12f,Radius*.47f));
-            float ridges = Coast.Noise(x*.023f,z*.023f,Key+12) + .34f*Coast.Noise(x*.08f,z*.08f,Key+6)
-                         + .12f*Coast.Noise(x*.17f,z*.17f,Key+15);
-            float cap = Style == 0 ? 8 : Style == 1 ? 18 : 32;
-            return Math.Min(shore, 4.2f) + s*s*(3-2*s)*Math.Min(Radius*.22f,cap)*(.64f+.52f*ridges);
+            double shore = inland*.175 + .34*Coast.Noise(x*.068,z*.068,Key+8)*Coast.Saturate(inland*.2f);
+            double s = Math.Min(1,Math.Max(0,(inland-12.0)/Math.Max(12.0,Radius*.47)));
+            double ridges = Coast.Noise(x*.023,z*.023,Key+12) + .34*Coast.Noise(x*.08,z*.08,Key+6)
+                         + .12*Coast.Noise(x*.17,z*.17,Key+15);
+            double cap = Style == 0 ? 8 : Style == 1 ? 18 : 32;
+            return (float)(Math.Min(shore, 4.2) + s*s*(3-2*s)*Math.Min(Radius*.22,cap)*(.64+.52*ridges));
         }
     }
 
@@ -49,12 +49,12 @@ namespace Vorne.Domain
             unchecked { return ((SeedStream.Mix((uint)x*974173u ^ (uint)y*21133331u ^ seed) >> 8) * (1f/8388608)) - 1f; }
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Noise(float x,float z,uint seed)
+        public static float Noise(double x,double z,uint seed)
         {
             int i=(int)Math.Floor(x), j=(int)Math.Floor(z);
-            float u=x-i,v=z-j;
+            double u=x-i,v=z-j;
             u*=u*(3-2*u); v*=v*(3-2*v);
-            return (N(i,j,seed)*(1-u)+N(i+1,j,seed)*u)*(1-v)+(N(i,j+1,seed)*(1-u)+N(i+1,j+1,seed)*u)*v;
+            return (float)((N(i,j,seed)*(1-u)+N(i+1,j,seed)*u)*(1-v)+(N(i,j+1,seed)*(1-u)+N(i+1,j+1,seed)*u)*v);
         }
     }
 
@@ -80,6 +80,21 @@ namespace Vorne.Domain
             float b=Sample(ax+Grid,az), c=Sample(ax,az+Grid);
             if (u+v<=1) return Sample(ax,az)*(1-u-v)+u*b+v*c;
             return Sample(ax+Grid,az+Grid)*(u+v-1)+(1-u)*c+(1-v)*b;
+        }
+
+        // Generated sockets use centimetre coordinates and integer barycentric
+        // weights. Mono and CoreCLR may round intermediate float products differently.
+        public float SocketHeight(Point at)
+        {
+            const int stride=Grid*100;
+            int ix=(int)Math.Round(at.X*100d), iz=(int)Math.Round(at.Z*100d);
+            int left=(int)Math.Floor((double)ix/stride)*Grid, lower=(int)Math.Floor((double)iz/stride)*Grid;
+            int u=ix-left*100,v=iz-lower*100;
+            int Cm(int x,int z)=>(int)Math.Round(Sample(x,z)*100d);
+            int b=Cm(left+Grid,lower), c=Cm(left,lower+Grid);
+            int sum=u+v<=stride ? Cm(left,lower)*(stride-u-v)+b*u+c*v :
+                Cm(left+Grid,lower+Grid)*(u+v-stride)+b*(stride-v)+c*(stride-u);
+            return (float)(Math.Round(sum*10d/stride)/1000d);
         }
 
         public float Sample(float x,float z)
@@ -113,7 +128,7 @@ namespace Vorne.Domain
                     }
                 }
             }
-            return (float)Math.Round(y*100)*.01f;
+            return (float)(Math.Round((double)y*100)/100.0);
         }
 
         public float Slope(float x,float z)

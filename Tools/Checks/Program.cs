@@ -60,6 +60,7 @@ internal static partial class Checks
                 clock.Stop();
                 long bytes = GC.GetAllocatedBytesForCurrentThread() - initial;
                 Require(WorldMap.Create(spec).Hash == world.Hash, "nondeterministic manifest");
+                Require(WorldMap.Decode(world.Encode(),world.Hash).Nodes.Length==world.Nodes.Length,"manifest loss");
                 Require(world.Islands.Length == spec.IslandCount, "lost island");
                 Require(Math.Abs(world.WaterRatio - spec.WaterPercent * .01f) < .036f, "land/water mismatch");
                 Require(world.Starts.Length >= 4, "insufficient beaches");

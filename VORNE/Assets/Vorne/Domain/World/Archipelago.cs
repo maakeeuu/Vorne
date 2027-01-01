@@ -27,15 +27,15 @@ namespace Vorne.Domain
         {
             var rng=new SeedStream(Spec.Seed,"islands",attempt);
             int count=Spec.IslandCount;
-            float[] sizes=new float[count];
-            float sum=0;
+            double[] sizes=new double[count];
+            double sum=0;
             for(int i=0;i<count;i++)
             {
-                float weight = 1.36f - .8f*i/(count-1)+rng.Range(-.075f,.075f);
+                double weight = 1.36 - .8*i/(count-1)+rng.Range(-.075f,.075f);
                 sizes[i]=weight;
                 sum+=weight*weight;
             }
-            float unit=(float)Math.Sqrt((1-Spec.WaterPercent*.01)*Spec.Size*Spec.Size/(.79*Math.PI*sum));
+            double unit=Math.Sqrt((1-Spec.WaterPercent*.01)*Spec.Size*Spec.Size/(.79*Math.PI*sum));
             Islands = new Island[count];
             for(int i=0;i<count;i++)
             {
@@ -65,6 +65,12 @@ namespace Vorne.Domain
                 }
                 if (!placed) return false;
             }
+            WaterRatio=ComputeWaterRatio();
+            return Math.Abs(WaterRatio-Spec.WaterPercent*.01f)<.032f;
+        }
+
+        float ComputeWaterRatio()
+        {
             // Count dry samples on a local lattice. Disks do not overlap.
             float dry=0;
             foreach(var island in Islands)
@@ -74,8 +80,7 @@ namespace Vorne.Domain
                 for(float dz=-island.Radius;dz<island.Radius;dz+=step)
                     if(island.Inland(island.Center.X+dx,island.Center.Z+dz)>0) dry+=step*step;
             }
-            WaterRatio=1-dry/(Spec.Size*Spec.Size);
-            return Math.Abs(WaterRatio-Spec.WaterPercent*.01f)<.032f;
+            return 1-dry/(Spec.Size*Spec.Size);
         }
 
         bool PlaceDistricts(int attempt,CancellationToken stop)
@@ -163,18 +168,25 @@ namespace Vorne.Domain
         {
             var points=new List<Node>();
             var cells=new Dictionary<(int,int),List<Point>>();
+            static bool TooClose(Point a,Point b,int cm)
+            {
+                long x=(long)Math.Round(a.X*100d)-(long)Math.Round(b.X*100d);
+                long z=(long)Math.Round(a.Z*100d)-(long)Math.Round(b.Z*100d);
+                return x*x+z*z<cm*cm;
+            }
             bool TryAdd(Point pt,Source kind, float clearance, int id)
             {
                 pt=pt.Rounded();
-                float h=Height(pt.X,pt.Z);
+                float h=SocketHeight(pt);
                 if(h<.52f || Slope(pt.X,pt.Z)>.56f) return false;
                 foreach(var start in Starts)
-                    if(start.Distance2(pt.X,pt.Z)<3.8f*3.8f) return false;
+                    if(TooClose(start,pt,380)) return false;
+                int cm=(int)Math.Round(clearance*100d);
                 int x=(int)Math.Floor(pt.X/6),z=(int)Math.Floor(pt.Z/6);
                 for(int u=x-1;u<=x+1;u++)for(int v=z-1;v<=z+1;v++)
                     if(cells.TryGetValue((u,v),out var local))
                         foreach (var q in local)
-                            if(q.Distance2(pt.X,pt.Z)<clearance*clearance) return false;
+                            if(TooClose(q,pt,cm)) return false;
                 if(!cells.TryGetValue((x,z),out var group)) cells.Add((x,z),group=new List<Point>(3));
                 group.Add(pt);
                 points.Add(new Node(id,kind,pt,h));return true;
@@ -262,19 +274,20 @@ namespace Vorne.Domain
             {land.Center.Write(w); w.Write(land.Radius); w.Write(land.Style); w.Write(land.Key);}
             w.Write(Starts.Length);foreach(var s in Starts) s.Write(w);
             foreach(var launch in Launches) launch.Write(w);
-            foreach(var approach in Approaches) approach.Write(w);
             w.Write(Sites.Length);
             foreach(var p in Sites)
             {w.Write((byte)p.Kind); p.Center.Write(w); w.Write(p.Surface);w.Write(p.Radius);w.Write((byte)p.Turn);}
+            foreach(var approach in Approaches) approach.Write(w);
             w.Write(Nodes.Length);
             foreach(var n in Nodes) {w.Write(n.Id); w.Write((byte)n.Kind); n.At.Write(w); w.Write(n.Y);}
         }
-        string Fingerprint()
+        public byte[] Encode()
         {
             using var stream=new MemoryStream();
             using var w=new BinaryWriter(stream);
             WriteManifest(w);w.Flush();
-            return Digest.Of(stream.ToArray());
+            return stream.ToArray();
         }
+        string Fingerprint()=>Digest.Of(Encode());
     }
 }

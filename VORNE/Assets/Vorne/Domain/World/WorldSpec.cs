@@ -68,7 +68,7 @@ namespace Vorne.Domain
         public float Distance2(float x, float z) { float dx=x-X, dz=z-Z; return dx*dx+dz*dz; }
         public float Distance(float x, float z) => (float)Math.Sqrt(Distance2(x,z));
         public Point Shift(float dx, float dz) => new Point(X+dx, Z+dz);
-        public Point Offset(float radians, float distance) => Shift((float)Math.Sin(radians)*distance,(float)Math.Cos(radians)*distance);
+        public Point Offset(float radians, float distance) => new Point((float)(X+Math.Sin(radians)*distance),(float)(Z+Math.Cos(radians)*distance));
         public Point Rounded() => new Point((float)Math.Round(X,2),(float)Math.Round(Z,2));
         public void Write(BinaryWriter w) { w.Write(X); w.Write(Z); }
         public override string ToString() => $"({X:F1},{Z:F1})";
@@ -97,7 +97,7 @@ namespace Vorne.Domain
         }
         public uint Next() => Mix(unchecked(state += 0x9e3779b9u));
         public float Unit() => (Next() >> 8) * (1f/16777216);
-        public float Range(float min,float max) => min + (max-min)*Unit();
+        public float Range(float min,float max) => (float)(min + ((double)max-min)*Unit());
         public int Index(int count) => (int)(((ulong)Next()*(uint)count)>>32);
     }
 
