@@ -9,19 +9,22 @@ param(
     [ValidateRange(1,1000000)][int]$Seed=731,
     [ValidateSet(1000,3000)][int]$WorldSize=1000,
     [ValidateSet('None','Pilot','Diver')][string]$SingleLoss='None',
-    [switch]$ExitGap
+    [switch]$ExitGap,
+    [string]$ClientBuild
 )
 # Private QA clients only. Neither socket addresses nor host network settings are configurable.
 # No DTLS payload parsing, mutation or logging. Counters include discovery and handshake traffic.
 $ErrorActionPreference='Stop'
 $Build=[IO.Path]::GetFullPath($Build)
+if(!$ClientBuild){$ClientBuild=$Build}
+$ClientBuild=[IO.Path]::GetFullPath($ClientBuild)
 $Out=[IO.Path]::GetFullPath($Out)
 if(Test-Path -LiteralPath $Out){throw 'Use a fresh output directory.'}
 if(2*$Jitter -gt $RoundTrip){throw 'Jitter exceeds the one-way delay.'}
 if($SingleLoss -ne 'None' -and ($Loss -or $ExitGap)){throw 'Use -Loss 0 and no gap for a single loss.'}
 if($env:VORNE_SET_PASSWORD -or $env:VORNE_PROBE_PASSWORD){throw 'Use an isolated QA environment.'}
 if(Get-NetUDPEndpoint | Where-Object LocalPort -in (27960..27965)){throw 'QA ports in use.'}
-foreach($file in "$Build/Server/VorneServer.exe","$Build/Client/Vorne.exe"){
+foreach($file in "$Build/Server/VorneServer.exe","$ClientBuild/Client/Vorne.exe"){
     if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Missing $file"}
 }
 if(!('HarborTestLine' -as [type])){
@@ -209,7 +212,7 @@ function Start-HarborTest([string]$Name,[string]$Profile,[int]$Port=0,[int]$Seco
     $options=@('-batchmode','-nographics','-job-worker-count','2','-logFile',('"{0}"' -f $log),
         '-vorneData',('"{0}"' -f "$Out/$Profile"))
     if($Port){
-        $binary="$Build/Client/Vorne.exe"
+        $binary="$ClientBuild/Client/Vorne.exe"
         $options+=@('-probe',$Name,'-nick',$Profile,'-gamePort',$Port,'-hold',$Seconds,'-pinned',$pin)
     }else{
         $binary="$Build/Server/VorneServer.exe"

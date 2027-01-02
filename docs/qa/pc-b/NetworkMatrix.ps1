@@ -6,7 +6,8 @@ param(
     [Parameter(Mandatory,ParameterSetName='Read')][string]$Read,
     [Parameter(Mandatory,ParameterSetName='Read')][string]$Report,
     [ValidateSet(1000,3000)][int]$WorldSize=1000,
-    [ValidateCount(1,32)][ValidateRange(0,31)][int[]]$Cases=(0..31)
+    [ValidateCount(1,32)][ValidateRange(0,31)][int[]]$Cases=(0..31),
+    [Parameter(ParameterSetName='Run')][string]$ClientBuild
 )
 # Reproduce the two-player loopback trials, or recheck previously written summaries.
 # A retry does not erase the first failure. The matrix stops on invalid or incomplete data.
@@ -46,7 +47,7 @@ foreach($i in $Cases){
     if($PSCmdlet.ParameterSetName -eq 'Run'){
         if((Get-FileHash -LiteralPath $test).Hash -cne $hash){throw 'Test script changed.'}
         try{
-            & $test -Build $Build -Out $dir -RoundTrip $rtt -Jitter $jitter -Loss $loss -Seed $seed `
+            & $test -Build $Build -ClientBuild $ClientBuild -Out $dir -RoundTrip $rtt -Jitter $jitter -Loss $loss -Seed $seed `
                 -SingleLoss $single -ExitGap:([bool]$gap) -WorldSize $WorldSize
         }catch{
             $caught=$true
