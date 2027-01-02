@@ -123,6 +123,17 @@ def main():
         a.spaces.active.overlay.show_axis_x=False
         a.spaces.active.overlay.show_axis_y=False
     scene.render.engine='CYCLES'
+    # The factory Shading workspace persists the local Documents directory in its
+    # file browser. A shorter C string alone leaves the previous bytes in the file.
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type=='FILE_BROWSER' and space.params:
+                    params=space.params
+                    params.directory=b'/' * max(2,len(params.directory))
+                    params.directory=b'//'
+                    if params.directory!=b'//':
+                        raise ValueError('File browser path must be relative')
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(folder/('DIVE_'+asset+'.blend')),compress=True)
     if args.review and args.qa:
