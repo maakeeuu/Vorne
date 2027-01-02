@@ -24,7 +24,12 @@ def ink(g,p,right,up,width,height,number,mat='Salt'):
                 perp=(v-u).cross(right.cross(up)).normalized()*height*.056
                 delta=(v-u).normalized()*height*.017
                 verts=(u-delta+perp,v+delta+perp,v+delta-perp,u-delta-perp)
-                g.face([g.point(t) for t in verts],mat)
+                ids=[g.point(t) for t in verts]
+                g.face(ids,mat)
+                # Local X reads in the opposite direction in Unity's left-handed
+                # view. Reflect only the lettering and keep its outward winding.
+                for idx,vertex in zip(ids,reversed(verts)):
+                    g.stencil[idx]=tuple(g.world(vertex-right*(2*(vertex-p).dot(right))))
 
 def iso_frame(g,w,h,d,mat):
     for s in (-1,1):
