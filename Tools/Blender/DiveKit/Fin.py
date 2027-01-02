@@ -29,7 +29,7 @@ def fin(g):
     def shell(y):
         dep=at(y)[2]*.5
         return ([point(y,k*.951,dep) for k in knots]+[point(y,k*.951,-dep) for k in knots[::-1]])
-    g.shell('blade',[shell(y) for y in stations],strip_caps=True,
+    g.shell('bladeL' if g.mirror else 'bladeR',[shell(y) for y in stations],strip_caps=True,
             heights=[(y-78.)/(569.-78.) for y in stations])
     def rib(mat,left,span,profile):
         rings=[]
