@@ -13,6 +13,8 @@
 *.mat text eol=lf whitespace=-blank-at-eol
 *.asset text=auto whitespace=-blank-at-eol
 *.fbx binary
+*.vmesh binary
+*.csv text eol=lf
 *.png binary
 *.jpg binary
 *.wav binary

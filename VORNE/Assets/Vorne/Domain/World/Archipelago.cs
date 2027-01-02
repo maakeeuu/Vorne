@@ -152,7 +152,7 @@ namespace Vorne.Domain
                         at=island.Center.Offset(angle,a).Rounded();
                         float h=Height(at.X,at.Z);
                         if(h<1.1f) continue;
-                        if(h>2.3f || Slope(at.X,at.Z)>.32f) break;
+                        if(h>2.3f || SteeperThan(at,32)) break;
                         var exit=at.Offset(angle,17);
                         if(Height(exit.X,exit.Z)>-.6f) break;
                         found=true;break;
@@ -178,7 +178,7 @@ namespace Vorne.Domain
             {
                 pt=pt.Rounded();
                 float h=SocketHeight(pt);
-                if(h<.52f || Slope(pt.X,pt.Z)>.56f) return false;
+                if(h<.52f || SteeperThan(pt,56)) return false;
                 foreach(var start in Starts)
                     if(TooClose(start,pt,380)) return false;
                 int cm=(int)Math.Round(clearance*100d);
@@ -221,6 +221,24 @@ namespace Vorne.Domain
                     var k=n<48+wet*21 ? Source.Tree:n<68 ? Source.Stone:n<80 ? Source.Iron:n<88 ? Source.Sulfur:Source.Fruit;
                     if(k==Source.Tree && land.Inland(p.X,p.Z)<10) continue;
                     TryAdd(p,k,3.8f,10000+i*2000+j);
+                }
+            }
+
+            // Salt-tolerant groups around sheltered valleys. Maintain the same
+            // collision and harvesting rules as a lone tree. No visual-only cover.
+            int grove=60000;
+            for(int i=0;i<Islands.Length;i++)
+            {
+                var land=Islands[i];
+                var rng=new SeedStream(Spec.Seed,"grove",i);
+                int attempts=(int)Math.Round((double)land.Radius*land.Radius*.077*Spec.Vegetation/100);
+                for(int trial=0;trial<attempts&&grove<100000&&points.Count<41000;trial++)
+                {
+                    if((trial&1023)==0)stop.ThrowIfCancellationRequested();
+                    var p=land.Center.Offset(rng.Unit()*6.283185f,land.Radius*(float)Math.Sqrt(rng.Unit())).Rounded();
+                    float cover=Coast.Noise(p.X*.027,p.Z*.027,land.Key+74)+.42f*Coast.Noise(p.X*.1,p.Z*.1,land.Key+12);
+                    if(cover<-.24f||land.Inland(p.X,p.Z)<6f)continue;
+                    if(TryAdd(p,Source.Tree,4.32f,grove))grove++;
                 }
             }
 

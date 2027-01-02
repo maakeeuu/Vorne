@@ -48,6 +48,30 @@ namespace Vorne.Tests
         }
 
         [Test]
+        public void LegacyLayoutKeepsItsOwnManifestAcrossRestart()
+        {
+            const string firstContent="040C46DAC4BF3DA237512573E64A79E5115E11EF4A20947C3E87F4EFC77B26BE";
+            using var stream=new MemoryStream(sim.Serialize());
+            using var writer=new BinaryWriter(stream,Protocol.Utf8,true);
+            stream.Position=8;
+            writer.Put(firstContent);
+            stream.Position+=16+8+4+4+4;
+            var old=sim.Map.Encode();
+            Buffer.BlockCopy(BitConverter.GetBytes(1),0,old,0,4);
+            writer.Put(Digest.Of(old));
+            writer.Write(old);
+            var upgraded=Simulation.Deserialize(sim.Rules,stream.ToArray());
+            var again=Simulation.Deserialize(sim.Rules,upgraded.Serialize());
+            Assert.AreEqual(sim.Map.Hash,again.Map.Hash);
+            Assert.AreEqual(sim.Id,again.Id);
+            Assert.AreEqual(a.Body.Feet,again.Players[0].Body.Feet);
+            Assert.AreEqual(a.Hand.Id,again.Players[0].Hand.Id);
+            stream.Position-=old.Length;
+            writer.Write(99);
+            Assert.Throws<InvalidDataException>(()=>Simulation.Deserialize(sim.Rules,stream.ToArray()));
+        }
+
+        [Test]
         public void InvalidSaveAndSettingsFailClosed()
         {
             var bytes=sim.Serialize();

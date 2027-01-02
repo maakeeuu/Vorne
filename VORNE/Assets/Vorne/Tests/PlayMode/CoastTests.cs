@@ -52,6 +52,41 @@ namespace Vorne.Tests
             Assert.Greater(m.Feet.Z,p.Z+2);
         }
 
+        [UnityTest]
+        public IEnumerator ClearAftLandingAndSwimBack()
+        {
+            var map=WorldMap.Create(WorldSpec.Default(731));
+            var geometry=new Obstacles(map);
+            foreach(var kind in new[]{SiteKind.Observatory,SiteKind.Skiff})
+            {
+                var site=System.Array.Find(map.Sites,item=>item.Kind==kind);
+                Assert.AreEqual(kind,site.Kind);
+                var step=System.Linq.Enumerable.Single(SiteKit.Template(kind),
+                    part=>part.Part==Part.Ladder && part.Center.Z>0 && part.Size.X>part.Size.Z);
+                var edge=site.Local(step.Center.X,step.Center.Z);
+                var water=site.Local(step.Center.X,step.Center.Z+2);
+                var inwards=new V3(edge.X-water.X,0,edge.Z-water.Z)*.5f;
+                var m=new Motion{Feet=new V3(water.X,-1.37f,water.Z),Mode=Posture.Swim};
+                var frame=new InputFrame{Z=1,Yaw=Protocol.Face(V3.Zero,inwards)};
+                bool climbed=false;
+                float Progress()=>V3.Dot(m.Feet-step.In(site).Center,inwards);
+                for(int t=0;t<150;t++)
+                {
+                    Travel.Move(map,geometry,ref m,frame);
+                    climbed|=m.Is(Posture.Climbing);
+                    if(m.Is(Posture.Ground)&&Progress()>.45f)break;
+                    if(t%20==0)yield return null;
+                }
+                Assert.IsTrue(climbed&&m.Is(Posture.Ground),kind.ToString());
+                Assert.Greater(Progress(),.45f);
+                Assert.AreEqual(site.Surface,m.Feet.Y,.06f);
+                frame.Yaw=Protocol.Angle(frame.Yaw+180);
+                for(int t=0;t<80&&!m.Is(Posture.Swim);t++) Travel.Move(map,geometry,ref m,frame);
+                Assert.IsTrue(m.Is(Posture.Swim));
+                Assert.Less(Progress(),-.5f);
+            }
+        }
+
 #if UNITY_EDITOR
         [UnityTest]
         public IEnumerator LoadHdrpOceanAndHeadlessScene()

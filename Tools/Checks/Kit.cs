@@ -7,6 +7,11 @@ internal static partial class Checks
 {
     static void Kit(string folder)
     {
+        var steep=WorldSpec.Default(-1351457848,1900);
+        steep.Depth=34;steep.Vegetation=91;steep.WaterPercent=76;
+        steep.Channel=30;steep.MinorSites=8;steep.Districts=2;
+        Require(WorldMap.Create(steep).Hash=="A0033428FA34AB3CF49786BA8DCFB4F5E4426E578463A8E37BD3811F91A968B4",
+            "W02-R gradient threshold regression");
         using(var parts=new StreamWriter(Path.Combine(folder,"kit.csv")))
         {
             parts.WriteLine("site,part,x,y,z,width,height,depth");
@@ -30,11 +35,24 @@ internal static partial class Checks
             {
                 if(b.Part!=Part.Ladder) continue;
                 var entry=b.In(site);
-                Vector3 inward=Vector3.Normalize(new Vector3(site.Center.X-entry.Center.X,0,site.Center.Z-entry.Center.Z));
-                var m=new Motion{Feet=new Vector3(entry.Center.X,-1.37f,entry.Center.Z),Mode=Posture.Swim};
-                var input=new InputFrame{Z=1,Yaw=Protocol.Face(Vector3.Zero,inward)};
-                for(int tick=0;tick<43;tick++) Travel.Move(world,geo,ref m,input);
-                Require(m.Feet.Y>site.Surface-.05f,"unusable ladder "+site.Kind+" "+entry.Center+" "+m.Feet);
+                var axis=entry.Size.X>entry.Size.Z
+                    ? Vector3.UnitZ*Math.Sign(entry.Center.Z-site.Center.Z)
+                    : Vector3.UnitX*Math.Sign(entry.Center.X-site.Center.X);
+                var m=new Motion{Feet=new Vector3(entry.Center.X,-1.37f,entry.Center.Z)+axis*2,Mode=Posture.Swim};
+                var input=new InputFrame{Z=1,Yaw=Protocol.Face(Vector3.Zero,-axis)};
+                bool climbing=false,ashore=false;
+                for(int tick=0;tick<150&&!ashore;tick++)
+                {
+                    Travel.Move(world,geo,ref m,input);
+                    climbing|=m.Is(Posture.Climbing);
+                    ashore=climbing&&m.Is(Posture.Ground)&&Math.Abs(m.Feet.Y-site.Surface)<.06f&&
+                        Vector3.Dot(m.Feet-entry.Center,axis)<-.45f;
+                }
+                Require(ashore,"unusable landing "+site.Kind+" "+entry.Center+" "+m.Feet);
+                input.Yaw=Protocol.Angle(input.Yaw+180);
+                for(int tick=0;tick<80&&!m.Is(Posture.Swim);tick++) Travel.Move(world,geo,ref m,input);
+                Require(m.Is(Posture.Swim)&&Vector3.Dot(m.Feet-entry.Center,axis)>.5f,
+                    "unusable exit "+site.Kind+" "+entry.Center+" "+m.Feet);
                 ladders++;
             }
             if(site.Surface>=0) Require(ladders>=1,"no entry "+site.Kind);

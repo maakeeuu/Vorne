@@ -6,13 +6,14 @@ namespace Vorne.Domain
     public sealed partial class WorldMap
     {
         public const int ManifestLimit=1024*1024;
-        public static WorldMap Decode(byte[] encoded,string expected)
+        public static WorldMap Decode(byte[] encoded,string expected)=>Decode(encoded,expected,false);
+        internal static WorldMap Decode(byte[] encoded,string expected,bool legacy)
         {
             if(encoded==null || encoded.Length<128 || encoded.Length>ManifestLimit || Digest.Of(encoded)!=expected)
                 throw new InvalidDataException("Контрольная сумма карты не совпала.");
             using var stream=new MemoryStream(encoded,false);
             using var r=new BinaryReader(stream);
-            var map=new WorldMap { Spec=WorldSpec.Read(r), Hash=expected };
+            var map=new WorldMap { Spec=WorldSpec.Read(r,legacy), Hash=expected };
             Point Position(float margin=0)
             {
                 var point=new Point(r.ReadSingle(),r.ReadSingle());
@@ -71,6 +72,7 @@ namespace Vorne.Domain
                 if(map.Height(p.X,p.Z)<.3f) throw new InvalidDataException("Недоступный старт.");
             map.WaterRatio=map.ComputeWaterRatio();
             map.IndexNodes();
+            if(legacy)map.Hash=map.Fingerprint();
             return map;
         }
     }

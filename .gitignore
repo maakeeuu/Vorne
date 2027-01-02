@@ -58,6 +58,13 @@ __pycache__/
 /VORNE/Assets/Editor.meta
 /VORNE/Assets/Scenes.meta
 /VORNE/Assets/Resources.meta
+/VORNE/Assets/Vorne/Art/Surfaces/*.jpg
+/VORNE/Assets/Vorne/Art/Surfaces/*.hdr
+/VORNE/Assets/Vorne/Art/Models/*.vmesh
+/VORNE/Assets/Vorne/Art/Botany/*.png
+/VORNE/Assets/Vorne/Art/Masks/*.png
+/VORNE/Assets/Vorne/Art/Coatings/*.png
+/SourceArt/Local/
 .env*
 *.local.json
 *.userprefs
