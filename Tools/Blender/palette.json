@@ -109,5 +109,21 @@
   "Weathered": ["6C665A",0.39,0.14,"#Flaked",1.72,"E1D3C3"],
   "Shield": ["6C665A",0.39,0.14,"#WireGlass",1.46,"707474"],
   "Clinker": ["6C665A",0.39,0.14,"#Cast",2.83,"C6BDA8"],
-  "Cast": ["6C665A",0.39,0.14,"#Cast",2.83,"F9EFE0"]
+  "Cast": ["6C665A",0.39,0.14,"#Cast",2.83,"F9EFE0"],
+  "Gaiter": ["484C40",0.22,0,"denim_fabric_04",0.168,"858661"],
+  "Slub": ["4B5143",0.25,0,"denim_fabric_04",0.216,"A09A79"],
+  "Buckskin": ["8D6948",0.29,0,"fabric_leather_01",0.14,"AC9169"],
+  "ShellHide": ["292C2B",0.26,0,"fabric_leather_01",0.133,"514E41"],
+  "Knit": ["473B31",0.19,0,"denim_fabric_04",0.121,"6A6457"],
+  "Oxide": ["424343",0.48,0.76,"#BlackOxide",0.224,"F4F4EF"],
+  "Blued": ["303B3E",0.61,0.82,"#BlackOxide",0.164,"AAAEB2"],
+  "Pewter": ["848582",0.54,0.82,"#Machined",0.479,"DEDCD2"],
+  "Edge": ["B0B5AC",0.64,0.82,"#Machined",0.166,"FFFFF4"],
+  "Ash": ["70492C",0.31,0,"#Ash",0.317,"FDFAED"],
+  "Checkering": ["302F29",0.25,0,"#Diamond",0.065,"F4E9D1"],
+  "HardGrip": ["353735",0.3,0,"#Caulk",0.176,"D3CEBA"],
+  "Bakelite": ["5F3523",0.38,0,"#Ash",0.153,"B5927B"],
+  "Strap": ["817256",0.21,0,"denim_fabric_04",0.163,"AE9E72"],
+  "BlackCord": ["413A32",0.18,0,"#Hemp",0.04,"575547"],
+  "GunBrass": ["B88C4B",0.64,0.8,"#Bronze",0.146,"F0D8B5"]
 }

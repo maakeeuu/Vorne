@@ -16,6 +16,7 @@ namespace Vorne.Visual
         public WaterSurface Ocean;
         public Light Sun;
         public Camera Camera;
+        [HideInInspector] public Shader Capture;
         readonly Dictionary<string,GameObject> byName=new Dictionary<string,GameObject>();
         void Awake()
         {

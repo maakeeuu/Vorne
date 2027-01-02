@@ -130,7 +130,7 @@ namespace Vorne.Visual
             ao.radius.Override(.72f);
             ao.ghostingReduction.Override(.78f);
             if(!Profile.TryGet<ContactShadows>(out var contact))contact=Profile.Add<ContactShadows>();
-            contact.enable.Override(QualitySettings.GetQualityLevel()>0);
+            contact.enable.Override(QualitySettings.GetQualityLevel()!=2);
             contact.length.Override(.19f);
             contact.opacity.Override(.78f);
             contact.maxDistance.Override(39);

@@ -411,6 +411,7 @@ MonoBehaviour:
   Ocean: {fileID: 1698021872}
   Sun: {fileID: 1972710624}
   Camera: {fileID: 50354316}
+  Capture: {fileID: 0}
 --- !u!1 &1698021871
 GameObject:
   m_ObjectHideFlags: 0

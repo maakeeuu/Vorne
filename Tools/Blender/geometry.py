@@ -98,6 +98,7 @@ class Form:
         self.smooth=[]
         self.sockets={}
         self.explicit_uv={}
+        self.stencil={}
         self.pivot=V((0,0,0))
         self.turn=0
         self.unit=1
@@ -246,7 +247,7 @@ def write_name(f,key):
     s=key.encode('ascii')
     f.write(bytes([len(s)]));f.write(s)
 
-def export_level(f,obj):
+def export_level(f,obj,stencil):
     m=obj.data
     m.calc_loop_triangles()
     uv=m.uv_layers.active.data
@@ -259,7 +260,8 @@ def export_level(f,obj):
             raise ValueError(('zero area',obj.name,tri.index))
         bucket=groups[tri.material_index]
         for i in tri.loops:
-            pos=to_u(m.vertices[m.loops[i].vertex_index].co)
+            vertex=m.loops[i].vertex_index
+            pos=stencil[vertex] if vertex in stencil else to_u(m.vertices[vertex].co)
             norm=to_u(normals[i].vector)
             if sum(v*v for v in norm)<.8: norm=to_u(tri.normal)
             key=struct.pack('<8f',*pos,*norm,*uv[i].uv)
@@ -298,7 +300,7 @@ class Batch:
                 o=g.mesh(name+'_LOD'+str(lod),col)
                 o.location=pos
                 o.hide_render=lod>0;o.hide_viewport=lod>0
-                t,v,subs=export_level(f,o)
+                t,v,subs=export_level(f,o,g.stencil)
                 tris.append(t)
                 if not lod:
                     sockets=g.sockets
