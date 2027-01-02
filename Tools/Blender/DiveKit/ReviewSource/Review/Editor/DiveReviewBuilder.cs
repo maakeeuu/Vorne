@@ -5,54 +5,63 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Vorne.Visual;
 
 namespace Vorne.EditorTools.Diving
 {
-    // Review player only. Unity passes a transient copy of Coast to IProcessSceneWithReport.
-    public sealed class DiveReviewBuilder : IProcessSceneWithReport
+    // Review.ps1 stages this file and the recording component only during its batch build.
+    public static class DiveReviewBuilder
     {
-        const string Switch = "VORNE_A01D_REVIEW_BUILD";
-        public int callbackOrder => 150;
-        public void OnProcessScene(Scene scene, BuildReport report)
-        {
-            if (report == null || scene.path != Project.ClientScene ||
-                Environment.GetEnvironmentVariable(Switch) != "1") return;
-            var stage = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<HarborAssets>()).Single();
-            var view = stage.gameObject.AddComponent<DiveCapture>();
-            view.Stage = stage;
-            view.Models = new[] { "Tank", "FinL", "FinR", "Mask", "Lamp" }.Select(key =>
-                AssetDatabase.LoadAssetAtPath<GameObject>(DiveKit.Root + "DIVE_" + key + ".prefab")).ToArray();
-            if (view.Models.Any(m => !m)) throw new BuildFailedException("Incomplete review kit");
-            Debug.Log("A01-D REVIEW injected into build only");
-        }
-
         public static void Build()
         {
-            DiveKit.Verify();
             string folder = Environment.GetEnvironmentVariable("VORNE_A01D_OUTPUT");
-            if (string.IsNullOrEmpty(folder)) throw new BuildFailedException("Use Review.ps1");
+            if (!Application.isBatchMode || string.IsNullOrEmpty(folder))
+                throw new BuildFailedException("Use Review.ps1 with the project closed");
+            DiveKit.Verify();
             Directory.CreateDirectory(folder);
-            var prior = Environment.GetEnvironmentVariable(Switch);
+            // Give the player a distinct scene dependency. A build callback alone can be skipped
+            // when Unity reuses player data produced by the previous ordinary Coast build.
+            string path = "Assets/Vorne/Art/DiveKit/Review/Capture_" + Guid.NewGuid().ToString("N") + ".unity";
+            if (!AssetDatabase.CopyAsset(Project.ClientScene, path))
+                throw new BuildFailedException("Could not copy the Coast scene for inspection");
             try
             {
-                Environment.SetEnvironmentVariable(Switch, "1");
+                var scene = EditorSceneManager.OpenScene(path);
+                var stage = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<HarborAssets>()).Single();
+                var capture = stage.gameObject.AddComponent<DiveCapture>();
+                string[] keys = { "Tank", "FinL", "FinR", "Mask", "Lamp" };
+                capture.Stage = stage;
+                capture.Models = keys.Select(key =>
+                    AssetDatabase.LoadAssetAtPath<GameObject>(DiveKit.Root + "DIVE_" + key + ".prefab")).ToArray();
+                if (capture.Models.Any(m => !m) || scene.path != path || !EditorSceneManager.SaveScene(scene, path))
+                    throw new BuildFailedException("Could not stage all five prefabs");
                 var options = new BuildPlayerOptions
                 {
-                    scenes = new[] { Project.ClientScene },
+                    scenes = new[] { path },
                     locationPathName = Path.Combine(folder, "DiveReview.exe"),
                     target = BuildTarget.StandaloneWindows64,
                     subtarget = (int)StandaloneBuildSubtarget.Player,
                     extraScriptingDefines = new[] { "VORNE_DIVE_REVIEW" },
-                    options = BuildOptions.CompressWithLz4
+                    options = BuildOptions.CompressWithLz4 | BuildOptions.DetailedBuildReport
                 };
                 var report = BuildPipeline.BuildPlayer(options);
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Review failed");
+                var used = report.packedAssets.SelectMany(a => a.contents).Select(c => c.sourceAssetPath).ToHashSet();
+                var files = keys.Select(key => "DIVE_" + key + ".fbx")
+                    .Concat(new[] { "Dive_Base.png", "Dive_Mask.png", "Dive_Normal.png", "M_DiveKit.mat" });
+                foreach (string file in files)
+                    if (!used.Contains(DiveKit.Root + file))
+                        throw new BuildFailedException("Review did not include " + file);
                 Debug.Log($"A01-D REVIEW built {report.summary.totalSize} bytes errors={report.summary.totalErrors} warnings={report.summary.totalWarnings}");
             }
-            finally { Environment.SetEnvironmentVariable(Switch, prior); }
+            finally
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                if (!AssetDatabase.DeleteAsset(path))
+                    throw new BuildFailedException("Could not remove review copy " + path);
+            }
         }
     }
 }
