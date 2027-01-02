@@ -29,14 +29,21 @@ internal static class Routes
     static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (args.Length == 5 && args[0] == "--exchange")
+        {
+            Exchange.Run(args[1], args[2], args[3], args[4] == "terrain", Case);
+            return 0;
+        }
+        bool water = args.Length == 4 && args[3] == "--water";
         int first = 0;
-        if (args.Length < 2 || args.Length > 3 || !int.TryParse(args[1], out int count) ||
-            count < 9 || count > 10000 || (args.Length == 3 && !int.TryParse(args[2], out first)) ||
+        if (args.Length < 2 || (args.Length > 3 && !water) || !int.TryParse(args[1], out int count) ||
+            count < 9 || count > 10000 || (args.Length >= 3 && !int.TryParse(args[2], out first)) ||
             first < 0 || first > 10000 - count)
             throw new ArgumentException("Expected output, count (9..10000) and optional first index within 0..9999.");
         string folder = args[0];
         if (Directory.Exists(folder)) throw new IOException("Output directory already exists.");
         Directory.CreateDirectory(folder);
+        if (water) return Waterways.Run(folder, first, count, Case);
         using var rows = new StreamWriter(Path.Combine(folder, "routes.csv"));
         using var errors = new StreamWriter(Path.Combine(folder, "issues.csv"));
         using var trace = new StreamWriter(Path.Combine(folder, "dive.csv"));
