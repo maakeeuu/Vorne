@@ -26,11 +26,31 @@ if(!(Test-Path "$project/Assets/Vorne/Art/DiveKit/Generated/DIVE_Tank.fbx") -or
 if((Test-Path -LiteralPath $run) -or !$Preset.Count -or ($Preset|Sort-Object -Unique).Count -ne $Preset.Count){
     throw 'Provide unique presets and a fresh output directory.'
 }
+# Even an excluded MonoBehaviour can leave an empty MonoScript in a normal player.
+# Only stage the review scripts during this one build. Never replace a local folder.
+$art=[IO.Path]::GetFullPath("$project/Assets/Vorne/Art/DiveKit")
+$stage=Join-Path $art 'Review'
+if((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath "$stage.meta")){
+    throw 'The review script folder already exists. Preserve it outside Assets before retrying.'
+}
+$source=Join-Path $PSScriptRoot 'ReviewSource'
+$scriptFiles=@('Review.meta','Review/Editor.meta','Review/DiveCapture.cs','Review/DiveCapture.cs.meta',
+    'Review/Editor/DiveReviewBuilder.cs','Review/Editor/DiveReviewBuilder.cs.meta')
+$staged=@{}
 [IO.Directory]::CreateDirectory($run)|Out-Null
 $buildLog=Join-Path $run 'Build.log'
 $oldOutput=$env:VORNE_A01D_OUTPUT
 $oldReport=$env:VORNE_DIVE_REPORTS
 try{
+    # File.Copy without overwrite protects files created between preflight and staging.
+    [IO.Directory]::CreateDirectory("$stage/Editor")|Out-Null
+    foreach($name in $scriptFiles){
+        $src=Join-Path $source $name
+        $dst=Join-Path $art $name
+        $hash=(Get-FileHash -LiteralPath $src).Hash
+        [IO.File]::Copy($src,$dst,$false)
+        $staged[$dst]=$hash
+    }
     $env:VORNE_A01D_OUTPUT=$folder
     $env:VORNE_DIVE_REPORTS=$run
     $options=@('-batchmode','-quit','-projectPath',('"{0}"' -f $project),
@@ -40,6 +60,20 @@ try{
 }finally{
     $env:VORNE_A01D_OUTPUT=$oldOutput
     $env:VORNE_DIVE_REPORTS=$oldReport
+    foreach($file in $staged.Keys){
+        if((Test-Path -LiteralPath $file -PathType Leaf) -and (Get-FileHash -LiteralPath $file).Hash -ceq $staged[$file]){
+            Remove-Item -LiteralPath $file
+        }
+    }
+    # Non-recursive. An unexpected file or user edit stays put.
+    foreach($dir in "$stage/Editor",$stage){
+        if((Test-Path -LiteralPath $dir) -and !(Get-ChildItem -LiteralPath $dir -Force)){
+            [IO.Directory]::Delete($dir,$false)
+        }
+    }
+    if((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath "$stage.meta")){
+        throw 'Review files changed during the build. Check the preserved files in Art/DiveKit/Review.'
+    }
 }
 if($build.ExitCode -or !(Select-String -LiteralPath $buildLog -Pattern '^A01-D REVIEW built \d+ bytes errors=0 ' -CaseSensitive)){
     throw "Read $buildLog"
