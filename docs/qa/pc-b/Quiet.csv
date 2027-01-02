@@ -1,0 +1,9 @@
+pair,case,size_m,rtt_ms,jitter_ms,loss_pct,single,seed,gap,passed,stage,timeouts,retry_after_timeout,immediate_rejoin,later_rejoin,move_join_s,peer_join_s,seen,dropped,gap_drops,pending,first_loss_ms,first_loss_client,first_loss_downlink,mean_one_way_ms,move_ack,peer_ack,release_ticks,saved_tick,reloaded_tick
+1,6,3000,100,0,0,None,731,False,True,complete,,,True,False,4.611,4.622,3685,0,0,0,-1,,0,62.79,415,685,,943,943
+1,12,3000,100,0,0,None,731,True,True,complete,,,False,True,4.623,4.552,5490,0,26,0,-1,,0,62.67,396,1345,940,1595,1595
+2,12,3000,100,0,0,None,731,True,True,complete,,,False,True,4.562,4.556,5432,0,31,0,-1,,0,62.74,391,1344,936,1613,1613
+2,6,3000,100,0,0,None,731,False,False,join,stay,True,,False,,,2406,0,0,0,-1,,0,62.73,,,,,
+3,6,3000,100,0,0,None,731,False,True,complete,,,True,False,4.563,4.573,3710,0,0,0,-1,,0,62.66,415,686,,943,943
+3,12,3000,100,0,0,None,731,True,True,complete,,,False,True,4.568,4.702,5463,0,31,0,-1,,0,62.7,391,1345,935,1613,1613
+4,12,3000,100,0,0,None,731,True,True,complete,,,False,True,4.627,4.669,5484,0,30,0,-1,,0,62.71,392,1344,937,1613,1613
+4,6,3000,100,0,0,None,731,False,True,complete,,,True,False,4.57,4.562,3696,0,0,0,-1,,0,62.73,415,685,,942,942
