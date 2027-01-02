@@ -20,7 +20,7 @@ namespace Vorne.EditorTools.Diving
                 !SystemInfo.supportsAsyncGPUReadback || SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D11)
                 throw new BuildFailedException("Use Review.ps1 -SurfacesOnly on Windows with Direct3D 11");
             DiveKit.Verify();
-            var surfaces = new List<string> { "surface,mip,roughness_p05,roughness_median,roughness_p95,srgb_r,srgb_g,srgb_b,metallic_mean" };
+            var surfaces = new List<string> { "surface,mip,roughness_p05,roughness_median,roughness_p95,srgb_r,srgb_g,srgb_b,metallic_mean,exposed_texels,exposed_below_180" };
             var icons = new List<string> { "icon,mip,width,overlap_iou_50,coverage_delta_pp,edge_alpha_max" };
             for (int mip = 0; mip < 4; ++mip)
             {
@@ -75,15 +75,15 @@ namespace Vorne.EditorTools.Diving
             }
         }
 
-        // Independent expected A01-D.1 trim layout in 256 px cells, origin at bottom left.
+        // Independent expected A01-D.2 trim layout in 128 px cells, origin at bottom left.
         static void CheckTrims(Color32[] rgb, Color32[] packed, int mip, List<string> rows)
         {
-            void Sample(string name, int u, int v, int width = 2, int height = 2)
+            void Sample(string name, int u, int v, int width = 4, int height = 4)
             {
-                int cell = 256 >> mip;
-                int padding = (Math.Min(width, height) == 1 ? 8 : 12);
+                int cell = 128 >> mip;
+                int padding = (Math.Min(width, height) == 2 ? 8 : 12);
                 int pad = (padding + (1 << mip) - 1) >> mip;
-                int n = 0;
+                int n = 0, exposed = 0, dark = 0;
                 long r = 0, g = 0, b = 0, metal = 0;
                 var bins = new int[256];
                 for (int y = v * cell + pad; y < (v + height) * cell - pad; ++y)
@@ -94,6 +94,12 @@ namespace Vorne.EditorTools.Diving
                     g += rgb[i].g;
                     b += rgb[i].b;
                     metal += packed[i].r;
+                    // Ignore mixed pixels at the oxide boundary when measuring F0.
+                    if (packed[i].r >= 230)
+                    {
+                        exposed++;
+                        if (Math.Max(rgb[i].r, Math.Max(rgb[i].g, rgb[i].b)) < 180) dark++;
+                    }
                     bins[255 - packed[i].a]++;
                     n++;
                 }
@@ -109,8 +115,13 @@ namespace Vorne.EditorTools.Diving
                 }
                 double p05 = Quantile(5), median = Quantile(50), p95 = Quantile(95), m = metal / (255.0 * n);
                 rows.Add(FormattableString.Invariant(
-                    $"{name},{mip},{p05:F5},{median:F5},{p95:F5},{(double)r/n:F2},{(double)g/n:F2},{(double)b/n:F2},{m:F5}"));
-                bool rubber = name == "rubber" || name == "blade";
+                    $"{name},{mip},{p05:F5},{median:F5},{p95:F5},{(double)r/n:F2},{(double)g/n:F2},{(double)b/n:F2},{m:F5},{exposed},{dark}"));
+                // Coarser mips intentionally mix chips with the surrounding paint.
+                bool alloy = name == "tank" || name == "gunmetal" || name == "steel" ||
+                    name == "brass" || name == "silver";
+                if (mip == 0 && alloy && (exposed == 0 || dark * 20 > exposed))
+                    throw new BuildFailedException($"Check exposed metal on {name} ({dark}/{exposed} too dark)");
+                bool rubber = name == "rubber" || name == "bladeL" || name == "bladeR";
                 bool lens = name == "lensL" || name == "lensR";
                 bool polymer = rubber || lens || name == "aged" || name == "graphite" ||
                     name == "webbing" || name == "oxide" || name == "olive";
@@ -122,21 +133,46 @@ namespace Vorne.EditorTools.Diving
                     (polymer && m > .005) || (name == "tank" && (m < .003 || m > .10)))
                     throw new BuildFailedException($"Unexpected finish on {name} mip {mip}");
             }
-            Sample("tank", 0, 0, 4, 4);
-            Sample("rubber", 4, 0);
-            Sample("graphite", 6, 0);
-            Sample("webbing", 4, 2);
-            Sample("aged", 6, 2);
-            Sample("blade", 0, 4, 2, 4);
-            Sample("olive", 2, 4);
-            Sample("oxide", 4, 4);
-            Sample("gunmetal", 6, 4);
-            Sample("lensL", 2, 6);
-            Sample("lensR", 6, 6);
-            Sample("steel", 4, 6, 1, 1);
-            Sample("brass", 5, 6, 1, 1);
-            Sample("dial", 4, 7, 1, 1);
-            Sample("silver", 5, 7, 1, 1);
+            Sample("tank", 0, 0, 8, 8);
+            Sample("rubber", 8, 0);
+            Sample("graphite", 12, 0);
+            Sample("webbing", 8, 4);
+            Sample("aged", 12, 4);
+            Sample("bladeR", 0, 8, 3, 8);
+            Sample("bladeL", 3, 8, 3, 8);
+            Sample("olive", 6, 8, 3, 4);
+            Sample("oxide", 9, 8, 3, 4);
+            Sample("gunmetal", 12, 8);
+            Sample("lensL", 6, 12, 3, 4);
+            Sample("lensR", 9, 12, 3, 4);
+            Sample("steel", 12, 12, 2, 2);
+            Sample("brass", 14, 12, 2, 2);
+            Sample("dial", 12, 14, 2, 2);
+            Sample("silver", 14, 14, 2, 2);
+            if (mip == 0) CheckBladeWear(rgb, packed);
+        }
+
+        // Test the two visible faces after BC7 import. A copied or mirrored trim
+        // can pass mean colour and roughness tests even when all scratches repeat.
+        static void CheckBladeWear(Color32[] rgb, Color32[] packed)
+        {
+            const int size = 2048, width = 384, inset = 12;
+            for (int flip = 0; flip < 2; ++flip)
+            {
+                long colour = 0, gloss = 0;
+                int count = 0;
+                for (int y = 1024 + 1024 / 3; y < size - inset; ++y)
+                for (int x = inset; x < width - inset; ++x)
+                {
+                    int i = y * size + x;
+                    int j = y * size + width + (flip == 0 ? x : width - 1 - x);
+                    colour += Math.Abs(rgb[i].g - rgb[j].g);
+                    gloss += Math.Abs(packed[i].a - packed[j].a);
+                    count++;
+                }
+                if (Math.Min(colour, gloss) < 3L * count)
+                    throw new BuildFailedException("Copied or mirrored fin wear after BC7 import");
+            }
         }
 
         static void CheckIcon(string folder, string name, List<string> rows)

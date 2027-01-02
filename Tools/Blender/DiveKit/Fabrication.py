@@ -87,8 +87,9 @@ class Fabrication:
         self.sections.append((start,mat))
         # Opposite sides and individual moulded ribs never repeat the same scuff in lockstep.
         mean=sum((sum(row,Vector()) for row in rings),Vector())/(m*n)
-        if self.mirror:mean.x=-mean.x
         self.variant=(round(mean.x*.81)+round(mean.y*1.13)*3+round(mean.z*.95)*7)&7
+        # Keep identical mating parts offset in the trim, even on the centreline.
+        if self.mirror:self.variant^=5
         for ring in rings:
             self.verts.extend(((-p[0] if self.mirror else p[0])*.001,p[1]*.001,p[2]*.001) for p in ring)
         tv=heights or lengths([r[0] for r in rings]+([rings[0][0]] if closed else []))
@@ -99,7 +100,7 @@ class Fabrication:
                 nxt=(j+1)%n
                 left,right=tu[j],tu[j+1]
                 channel=mat
-                if mat=='blade':
+                if mat in ('bladeL','bladeR'):
                     # Separate upper and lower skin. Keep wear aligned to the physical ribs.
                     if j in (n//2-1,n-1):
                         left,right=0.,.035
@@ -108,7 +109,6 @@ class Fabrication:
                         width=rings[0][n//2-1][0]-rings[0][0][0]
                         left=(rings[0][j][0]-rings[0][0][0])/width
                         right=(rings[0][nxt][0]-rings[0][0][0])/width
-                        # Mirror the wear along with the boot, so the pair has distinct surface marks.
                 self._face((a+j,a+nxt,b+nxt,b+j),channel,
                            [(left,tv[i]),(right,tv[i]),(right,tv[i+1]),(left,tv[i+1])])
         if not closed:

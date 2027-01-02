@@ -135,7 +135,7 @@ namespace Vorne.EditorTools.Diving
                 var bounds = mesh.bounds;
                 Require(Vector3.Distance(bounds.min, Vector3.Min(a, b)) <= Tolerance &&
                     Vector3.Distance(bounds.max, Vector3.Max(a, b)) <= Tolerance, key + " extents");
-                long bytes = CheckVertexData(mesh);
+                long bytes = CheckVertexData(mesh, part.asset);
                 var size = bounds.size * 1000;
                 rows?.Add(string.Format(CultureInfo.InvariantCulture,
                     "{0},{1},{2},{3},{4},{5},{6},{7:F3},{8:F3},{9:F3},{10},{11}",
@@ -162,8 +162,26 @@ namespace Vorne.EditorTools.Diving
             }
         }
 
+        // The two blades share one atlas, with an independent 384 x 1024 trim per foot.
+        // Require the full padded span on every LOD and reject a stale or swapped FBX.
+        static void CheckBladeUVs(NativeArray<Vector2> uv, bool left, string key)
+        {
+            const float size = 2048, width = 384, pad = 12;
+            float start = left ? width : 0;
+            Vector2 min = new Vector2(size, size), max = Vector2.zero;
+            for (int i = 0; i < uv.Length; ++i)
+            {
+                Vector2 p = uv[i] * size;
+                if (p.y < size / 2 || p.x >= width * 2) continue;
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+            Require(Vector2.Distance(min, new Vector2(start + pad, size / 2 + pad)) < 1f &&
+                Vector2.Distance(max, new Vector2(start + width - pad, size - pad)) < 1f, key + " blade UVs");
+        }
+
         // Editor-only readback. The imported meshes keep Read/Write disabled in the player.
-        static long CheckVertexData(Mesh mesh)
+        static long CheckVertexData(Mesh mesh, string asset)
         {
             using var data = MeshUtility.AcquireReadOnlyMeshData(mesh);
             var source = data[0];
@@ -178,6 +196,8 @@ namespace Vorne.EditorTools.Diving
                 Require(source.HasVertexAttribute(j == 0 ? VertexAttribute.TexCoord0 : VertexAttribute.TexCoord1),
                     mesh.name + " missing UV" + j);
                 source.GetUVs(j, uv);
+                if (j == 0 && (asset == "FinL" || asset == "FinR"))
+                    CheckBladeUVs(uv, asset == "FinL", mesh.name);
                 for (int i = 0; i < count; ++i)
                 {
                     if (!(uv[i].x >= -.001f && uv[i].x <= 1.001f && uv[i].y >= -.001f && uv[i].y <= 1.001f))

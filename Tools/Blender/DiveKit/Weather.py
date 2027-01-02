@@ -34,6 +34,7 @@ def shell_distance(x,y):
 class Surface:
     def __init__(self,w,h,border,seed,colour,rough,metal):
         self.w,self.h,self.border=w,h,border
+        self.x_step=1.
         self.rng=np.random.default_rng(seed)
         y,x=np.mgrid[:h,:w].astype(np.float32)
         self.u=(x+.5)/w
@@ -156,16 +157,51 @@ class Surface:
                 view[:2*p]=shared
                 view[-2*p:]=shared
 
-    def finish(self,strength):
-        # Materials are binary conductors / insulators. BC filtering handles the physical boundary.
+    def fit_width(self,width):
+        """Integrate the linear fields over each output texel before deriving normals.
+        Keep both UV borders fixed and clamp only the unused outermost padding.
+        """
+        p=self.border
+        if not 2*p<width<self.w or np.any(self.metal):
+            raise ValueError('Expected a narrower dielectric trim')
+        ratio=(self.w-2*p)/(width-2*p)
+        if ratio>2:raise ValueError('Review filter footprint')
+        left=p+(np.arange(width,dtype=np.float32)-p)*ratio
+        first=np.floor(left).astype(np.int32)
+        def integrate(field):
+            result=np.zeros((self.h,width,*field.shape[2:]),dtype=field.dtype)
+            for k in range(3):
+                index=first+k
+                span=np.minimum(left+ratio,index+1)-np.maximum(left,index)
+                weight=(np.maximum(span,0)/ratio).astype(field.dtype)
+                if field.ndim==3:weight=weight[:,None]
+                result+=field[:,np.clip(index,0,self.w-1)]*weight
+            return result
+        self.paint=integrate(self.paint)
+        self.ao=integrate(self.ao)
+        self.rough=integrate(self.rough)
+        self.metal=integrate(self.metal)
+        self.height=integrate(self.height)
+        self.w=width
+        self.x_step=ratio
+
+    def finish(self,strength,conductor):
+        # Pick the exposed layer before converting to sRGB. For metal the colour
+        # input is F0. Do not treat the dark oxide/primer under a cut as steel.
+        # Residual staining modulates the alloy, while covered areas stay diffuse.
         ai=clamp(self.paint)
+        exposed=self.metal>=.53
+        if np.any(exposed):
+            if conductor is None:raise ValueError('Missing exposed alloy')
+            ai[exposed]=blend(linear(conductor),ai[exposed],.22)
         albedo=display(ai)
         rubber_floor=30/255
         albedo=np.clip(albedo,rubber_floor,240/255)
         rough=np.clip(self.rough,.055,.975)
-        self.metal=(self.metal>=.53).astype(np.float32)
+        self.metal=exposed.astype(np.float32)
         mask=np.stack((self.metal,clamp(self.ao),np.zeros_like(rough),1-rough),axis=2)
         dy,dx=np.gradient(self.height)
+        dx/=self.x_step
         normal=np.stack((-dx*strength,-dy*strength,np.ones_like(dx)),axis=-1)
         normal/=np.linalg.norm(normal,axis=-1,keepdims=True)
         return albedo,mask,normal*.5+.5

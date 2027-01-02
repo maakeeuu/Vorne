@@ -83,7 +83,7 @@ try{
     }
 }
 if($SurfacesOnly){
-    if($build.ExitCode -or !(Select-String -LiteralPath $buildLog -Pattern '^A01-D READBACK 60 trims, 24 sprite mips, Direct3D11$' -CaseSensitive)){
+    if($build.ExitCode -or !(Select-String -LiteralPath $buildLog -Pattern '^A01-D READBACK 64 trims, 24 sprite mips, Direct3D11$' -CaseSensitive)){
         throw "Read $buildLog"
     }
     foreach($key in 'Mask','Fins','Tank','Lamp'){
