@@ -1,11 +1,12 @@
 #requires -Version 7.2
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='Capture')]
 param(
     [string]$Editor=$env:UNITY_EDITOR,
-    [ValidateRange(0,2)][int[]]$Preset=@(1)
+    [Parameter(ParameterSetName='Capture')][ValidateRange(0,2)][int[]]$Preset=@(1),
+    [Parameter(Mandatory,ParameterSetName='Surfaces')][switch]$SurfacesOnly
 )
 
-# This builds an independent Windows review player. No scene assets are saved.
+# Capture uses a private copy of Coast. Surface checks run in the editor without a player build.
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath("$PSScriptRoot/../../..")
 $project="$root/VORNE"
@@ -36,6 +37,11 @@ if((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath "$stage.meta")){
 $source=Join-Path $PSScriptRoot 'ReviewSource'
 $scriptFiles=@('Review.meta','Review/Editor.meta','Review/DiveCapture.cs','Review/DiveCapture.cs.meta',
     'Review/Editor/DiveReviewBuilder.cs','Review/Editor/DiveReviewBuilder.cs.meta')
+$method='Vorne.EditorTools.Diving.DiveReviewBuilder.Build'
+if($SurfacesOnly){
+    $scriptFiles=@('Review.meta','Review/Editor.meta','Review/Editor/DiveReadback.cs','Review/Editor/DiveReadback.cs.meta')
+    $method='Vorne.EditorTools.Diving.DiveReadback.Measure'
+}
 $staged=@{}
 [IO.Directory]::CreateDirectory($run)|Out-Null
 $buildLog=Join-Path $run 'Build.log'
@@ -55,7 +61,8 @@ try{
     $env:VORNE_DIVE_REPORTS=$run
     $options=@('-batchmode','-quit','-projectPath',('"{0}"' -f $project),
         '-standaloneBuildSubtarget','Player','-job-worker-count','4','-logFile',('"{0}"' -f $buildLog),
-        '-executeMethod','Vorne.EditorTools.Diving.DiveReviewBuilder.Build')
+        '-executeMethod',$method)
+    if($SurfacesOnly){$options+='-force-d3d11'}
     $build=Start-Process -FilePath $Editor -ArgumentList $options -WindowStyle Hidden -Wait -PassThru
 }finally{
     $env:VORNE_A01D_OUTPUT=$oldOutput
@@ -74,6 +81,18 @@ try{
     if((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath "$stage.meta")){
         throw 'Review files changed during the build. Check the preserved files in Art/DiveKit/Review.'
     }
+}
+if($SurfacesOnly){
+    if($build.ExitCode -or !(Select-String -LiteralPath $buildLog -Pattern '^A01-D READBACK 60 trims, 24 sprite mips, Direct3D11$' -CaseSensitive)){
+        throw "Read $buildLog"
+    }
+    foreach($key in 'Mask','Fins','Tank','Lamp'){
+        foreach($size in 512,256,128,64,32,16){
+            if(!(Test-Path -LiteralPath "$run/ICN_${key}_$size.png" -PathType Leaf)){throw "Missing sprite mip for $key"}
+        }
+    }
+    Write-Output "A01-D verified GPU surfaces and icons in $run"
+    return
 }
 if($build.ExitCode -or !(Select-String -LiteralPath $buildLog -Pattern '^A01-D REVIEW built \d+ bytes errors=0 ' -CaseSensitive)){
     throw "Read $buildLog"
