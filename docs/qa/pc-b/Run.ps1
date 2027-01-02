@@ -3,7 +3,8 @@ param(
     [ValidateRange(9,10000)][int]$Cases=512,
     [string]$Editor=$env:UNITY_EDITOR,
     [string]$Dotnet='dotnet',
-    [ValidateRange(0,9991)][int]$First=0
+    [ValidateRange(0,9991)][int]$First=0,
+    [switch]$Water
 )
 $ErrorActionPreference='Stop'
 if($First+$Cases -gt 10000){throw 'Last case must be below 10000.'}
@@ -26,22 +27,37 @@ Copy-Item -LiteralPath $assembly -Destination $Out
 $refs=@("/r:$lib/mscorlib.dll","/r:$lib/System.dll","/r:$lib/System.Core.dll",
         "/r:$lib/System.Numerics.dll","/r:$lib/Facades/netstandard.dll",
         "/r:$lib/System.Numerics.Vectors.dll","/r:$Out/Vorne.Domain.dll")
-& $Dotnet $csc /noconfig /nostdlib+ /nologo /optimize+ /langversion:9 /target:exe "/out:$Out/Routes.exe" @refs "$PSScriptRoot/Routes.cs"
+& $Dotnet $csc /noconfig /nostdlib+ /nologo /optimize+ /langversion:9 /target:exe "/out:$Out/Routes.exe" @refs "$PSScriptRoot/Routes.cs" "$PSScriptRoot/Waterways.cs"
 if($LASTEXITCODE -ne 0){throw 'Mono probe compilation failed.'}
 & $Dotnet build "$PSScriptRoot/Routes.csproj" -c Release --nologo
 if($LASTEXITCODE -ne 0){throw 'CoreCLR probe compilation failed.'}
-& $Dotnet "$PSScriptRoot/bin/Release/net11.0/Routes.dll" "$Out/core" $Cases $First
+$options=@($Cases,$First)
+$table='routes.csv'
+if($Water){$options+='--water';$table='water.csv'}
+& $Dotnet "$PSScriptRoot/bin/Release/net11.0/Routes.dll" "$Out/core" @options
 $coreCode=$LASTEXITCODE
-& "$mono/bin/mono.exe" "$Out/Routes.exe" "$Out/mono" $Cases $First
+& "$mono/bin/mono.exe" "$Out/Routes.exe" "$Out/mono" @options
 $monoCode=$LASTEXITCODE
 
-$left=Import-Csv "$Out/core/routes.csv"
-$right=Import-Csv "$Out/mono/routes.csv"
+$left=Import-Csv "$Out/core/$table"
+$right=Import-Csv "$Out/mono/$table"
 if($left.Count -ne $Cases -or $right.Count -ne $Cases){throw 'Incomplete run.'}
 $fields=$left[0].PSObject.Properties.Name | Where-Object {$_ -notin 'create_ms','allocated_bytes'}
 $delta=@(Compare-Object $left $right -Property $fields -CaseSensitive -SyncWindow 0)
 $delta | Export-Csv "$Out/differences.csv" -Encoding UTF8
-Write-Host "W02-R cases=$Cases first=$First unequal_pairs=$($delta.Count/2) core_exit=$coreCode mono_exit=$monoCode"
+if($Water){
+    $diverged=@($delta | Where-Object SideIndicator -eq '<=')
+    foreach($row in $diverged){
+        $name='{0:D4}.csv' -f [int]$row.case
+        $a="$Out/core/passages/$name"
+        $b="$Out/mono/passages/$name"
+        if((Test-Path $a) -and (Test-Path $b)){
+            Compare-Object (Get-Content $a) (Get-Content $b) -CaseSensitive -SyncWindow 0 |
+                Export-Csv "$Out/diff-$name" -Encoding UTF8
+        }
+    }
+}
+Write-Host "W02-R $table cases=$Cases first=$First unequal_pairs=$($delta.Count/2) core_exit=$coreCode mono_exit=$monoCode"
 if($delta.Count -ne 0 -or $coreCode -ne 0 -or $monoCode -ne 0){
     throw 'Review differences.csv and both issues.csv reports.'
 }
