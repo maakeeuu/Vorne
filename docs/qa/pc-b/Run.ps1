@@ -4,9 +4,16 @@ param(
     [string]$Editor=$env:UNITY_EDITOR,
     [string]$Dotnet='dotnet',
     [ValidateRange(0,9991)][int]$First=0,
-    [switch]$Water
+    [switch]$Water,
+    [ValidateCount(1,100)][ValidateRange(0,9999)][int[]]$Compare,
+    [switch]$Terrain
 )
 $ErrorActionPreference='Stop'
+if($null -ne $Compare -and ($Compare|Sort-Object -Unique).Count -ne $Compare.Count){throw 'Duplicate case.'}
+if($null -ne $Compare -and ($Water -or $PSBoundParameters.ContainsKey('Cases') -or $PSBoundParameters.ContainsKey('First'))){
+    throw 'Use -Compare with explicit case numbers, separate from a route or water range.'
+}
+if($Terrain -and $null -eq $Compare){throw 'Use -Terrain with -Compare.'}
 if($First+$Cases -gt 10000){throw 'Last case must be below 10000.'}
 $Out=[IO.Path]::GetFullPath($Out)
 if(Test-Path -LiteralPath $Out){throw 'Use a fresh output directory.'}
@@ -27,10 +34,35 @@ Copy-Item -LiteralPath $assembly -Destination $Out
 $refs=@("/r:$lib/mscorlib.dll","/r:$lib/System.dll","/r:$lib/System.Core.dll",
         "/r:$lib/System.Numerics.dll","/r:$lib/Facades/netstandard.dll",
         "/r:$lib/System.Numerics.Vectors.dll","/r:$Out/Vorne.Domain.dll")
-& $Dotnet $csc /noconfig /nostdlib+ /nologo /optimize+ /langversion:9 /target:exe "/out:$Out/Routes.exe" @refs "$PSScriptRoot/Routes.cs" "$PSScriptRoot/Waterways.cs"
+& $Dotnet $csc /noconfig /nostdlib+ /nologo /optimize+ /langversion:9 /target:exe "/out:$Out/Routes.exe" @refs "$PSScriptRoot/Routes.cs" "$PSScriptRoot/Waterways.cs" "$PSScriptRoot/Exchange.cs"
 if($LASTEXITCODE -ne 0){throw 'Mono probe compilation failed.'}
 & $Dotnet build "$PSScriptRoot/Routes.csproj" -c Release --nologo
 if($LASTEXITCODE -ne 0){throw 'CoreCLR probe compilation failed.'}
+if($null -ne $Compare){
+    $ids=$Compare -join ','
+    $mode=if($Terrain){'terrain'}else{'manifest'}
+    Copy-Item "$PSScriptRoot/bin/Release/net11.0/Routes.runtimeconfig.json" -Destination $Out
+    # Feed the exact same binaries to CoreCLR and Unity Mono. Each decodes the other's output.
+    foreach($phase in 'export','mono','compare'){
+        $exe=if($phase -eq 'mono'){"$mono/bin/mono.exe"}else{$Dotnet}
+        & $exe "$Out/Routes.exe" --exchange $Out $phase $ids $mode
+        if($LASTEXITCODE -ne 0){throw "Map exchange failed at $phase."}
+    }
+    $a=@(Import-Csv "$Out/core/exchange.csv")
+    $b=@(Import-Csv "$Out/mono/exchange.csv")
+    if(($a.case -join ',') -cne $ids -or ($b.case -join ',') -cne $ids){throw 'Incomplete exchange.'}
+    for($i=0;$i -lt $Compare.Count;$i++){
+        if($a[$i].core -cne $b[$i].core -or $a[$i].mono -cne $b[$i].mono -or
+           $a[$i].first -cne $b[$i].first -or $a[$i].vertices -cne $b[$i].vertices){
+            throw 'Inconsistent manifest comparison.'
+        }
+    }
+    $changed=@($a|Where-Object first -ne 'same').Count
+    $grid=@($a|Where-Object {[long]$_.different_vertices -ne 0}).Count
+    Write-Host "W02-R exchange cases=$($Compare.Count) manifests_differ=$changed terrain_differs=$grid terrain=$Terrain"
+    if($changed -or $grid){throw 'Review core/exchange.csv and any terrain.csv.'}
+    return
+}
 $options=@($Cases,$First)
 $table='routes.csv'
 if($Water){$options+='--water';$table='water.csv'}

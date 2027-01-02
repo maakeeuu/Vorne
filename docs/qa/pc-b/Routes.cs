@@ -29,6 +29,11 @@ internal static class Routes
     static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (args.Length == 5 && args[0] == "--exchange")
+        {
+            Exchange.Run(args[1], args[2], args[3], args[4] == "terrain", Case);
+            return 0;
+        }
         bool water = args.Length == 4 && args[3] == "--water";
         int first = 0;
         if (args.Length < 2 || (args.Length > 3 && !water) || !int.TryParse(args[1], out int count) ||
