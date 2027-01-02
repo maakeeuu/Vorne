@@ -29,8 +29,11 @@ internal static class Routes
     static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-        if (args.Length != 2 || !int.TryParse(args[1], out int count) || count < 9 || count > 10000)
-            throw new ArgumentException("Expected a fresh output directory and 9..10000 cases.");
+        int first = 0;
+        if (args.Length < 2 || args.Length > 3 || !int.TryParse(args[1], out int count) ||
+            count < 9 || count > 10000 || (args.Length == 3 && !int.TryParse(args[2], out first)) ||
+            first < 0 || first > 10000 - count)
+            throw new ArgumentException("Expected output, count (9..10000) and optional first index within 0..9999.");
         string folder = args[0];
         if (Directory.Exists(folder)) throw new IOException("Output directory already exists.");
         Directory.CreateDirectory(folder);
@@ -42,7 +45,7 @@ internal static class Routes
         trace.WriteLine("site,tick,x,y,z,head_y,under");
         int failed = 0;
         var clock = new Stopwatch();
-        for (int i = 0; i < count; ++i)
+        for (int i = first; i < first + count; ++i)
         {
             WorldSpec s = Case(i);
             int issues = 0;
@@ -76,7 +79,7 @@ internal static class Routes
             if (issues > 0) failed++;
             rows.WriteLine($"{hash},{test.Summary},{(issues == 0 ? "pass" : "FAIL")},{clock.Elapsed.TotalMilliseconds:F3},{bytes}");
         }
-        Console.WriteLine($"W02-R cases={count} failed={failed}");
+        Console.WriteLine($"W02-R cases={count} failed={failed} first={first}");
         return failed == 0 ? 0 : 1;
     }
 }
