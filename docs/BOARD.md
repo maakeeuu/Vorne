@@ -1,6 +1,6 @@
 # VORNE • передача разработки
 
-Обновлено 01.01.2027 UTC, этап D1. Владелец интеграции A. [P00](https://github.com/maakeeuu/Vorne/pull/1) от `main@bd3cbb8`, [W01](https://github.com/maakeeuu/Vorne/pull/2) от `58877dc`, [N01](https://github.com/maakeeuu/Vorne/pull/3) от `6622cf6`. Рабочая ветка `feat/A-W01-harbor` от `31d5ce3`. Владелец разрешил рабочие push и PR без слияния в main. [Результаты B по W02-R](https://github.com/maakeeuu/Vorne/pull/2#issuecomment-8289125463) получены. Статусы соответствуют [воротам качества](brief/QUALITY_GATES.md).
+Обновлено 01.01.2027 UTC, этап D1–D2. Владелец интеграции A. [P00](https://github.com/maakeeuu/Vorne/pull/1) от `main@bd3cbb8`, [W01](https://github.com/maakeeuu/Vorne/pull/2) от `58877dc`, [N01](https://github.com/maakeeuu/Vorne/pull/3) от `6622cf6`, [результаты B](https://github.com/maakeeuu/Vorne/pull/4), [порт и исправления](https://github.com/maakeeuu/Vorne/pull/5) от `31d5ce3`. Рабочая ветка `feat/A-C01-first-person` от `1318506`. Владелец разрешил рабочие push и PR без слияния в main. Статусы соответствуют [воротам качества](brief/QUALITY_GATES.md).
 
 ## Подключение B
 
@@ -30,7 +30,7 @@
 |W02-R|B · Review|N01, W01|Только docs/qa/pc-b, test/B-W02-routes (2de9a9b). Два дефекта высадки на v1. A исправляет SiteKit, тесты A и модели в feat/A-W01-harbor. Для B далее повторить на v2|T01, T09, T10, T23|
 |N01|A · Review|P00|Networking, Core, Persistence. Одинаковая симуляция listen/dedicated, протокол, команды, восстановление. Ждёт независимой проверки|G02–04, T02/18/20|
 |W01|A за B · Review|P00, manifest|World, Art/Coast, Tools/Blender. Берег, вода, ресурсы, РТ, коллизии|G05/09, 100+ seed, T01|
-|C01|A · Planned|N01|Player, Combat. FPS, урон, смерть и один лут|G06, T07/08|
+|C01|A · In progress|N01|Player, Combat, Runtime, Art/Hands. FPS, урон, смерть и один лут|G06, T07/08|
 |A01|A за B · In progress|W01, C01|Art, Audio. Оружие, руины, снаряжение и звук|G09, кадры и импорт|
 |I01|A · Planned|N01, C01|Inventory, Crafting, Content. Транзакции, развитие, потребности|G03/06, T03/04/15|
 |B01|A · Planned|I01, W01|Building. Опоры, права, содержание, пять материалов и рейд|G07, T05/06|
@@ -38,8 +38,8 @@
 |S01|A · Planned|C01, I01|AI, Economy, Events, Teams. Охрана, обмен, команды, события|G08, T11–16|
 |W02|A за B · Planned|W01, D01|World/Regions, Weather. Расширение РТ, preview, погода|G05/08, T01/17|
 |A01-D|B · Planned|после W02-R, отдельная ветка feat/B-A01-divekit|Подтверждена предложенная B зона оригинального снаряжения в Art/DiveKit/ и Tools/Blender/DiveKit/ с их .meta. Маска, ласты, баллон, фонарь. Без изменений общей палитры, сцен, контроллера и каталогов. Подключает A|G09, PBR, 3 LOD, оси, посадка, скриншоты|
-|H01|A · Planned|N01, S01|Hosting. Браузер, приватность, резервные копии, вайп|G02/04, T18/19|
-|U01|A за B · Planned|контракты всех систем|UI, Audio/Mix. Управление и обратная связь|G09/11, T21|
+|H01|A · In progress|N01, S01|Hosting. Браузер, приватность, резервные копии, вайп|G02/04, T18/19|
+|U01|A за B · In progress|контракты всех систем|UI, Audio/Mix. Управление и обратная связь|G09/11, T21|
 |Q01|A · Planned|все|Tools/QA, docs/qa, пакет вне Git. Сквозная проверка, нагрузка и аудит|G01–12, T01–24|
 
 ## Риски и следующая проверка
